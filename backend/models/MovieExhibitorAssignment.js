@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const MovieExhibitorAssignmentSchema = new mongoose.Schema({
   movie_id: {
@@ -28,4 +29,7 @@ const MovieExhibitorAssignmentSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-module.exports = mongoose.model('MovieExhibitorAssignment', MovieExhibitorAssignmentSchema);
+MovieExhibitorAssignmentSchema.index({ organisation_id: 1, movie_id: 1, exhibitor_id: 1 });
+MovieExhibitorAssignmentSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.MovieExhibitorAssignment || mongoose.model('MovieExhibitorAssignment', MovieExhibitorAssignmentSchema);

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const LedgerSchema = new mongoose.Schema({
   ledger_name: {
@@ -38,4 +39,7 @@ const LedgerSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-module.exports = mongoose.model('Ledger', LedgerSchema);
+LedgerSchema.index({ organisation_id: 1, associated_entity_id: 1, ledger_type: 1 });
+LedgerSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.Ledger || mongoose.model('Ledger', LedgerSchema);

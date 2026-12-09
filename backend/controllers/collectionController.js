@@ -127,7 +127,7 @@ const submitCollection = async (req, res) => {
       notes,
       weather,
       issues,
-      status: 'submitted',
+      status: 'pending',
       submitted_by: req.user._id,
       can_edit_until,
     });
@@ -230,7 +230,18 @@ const getCollectionsByMovie = async (req, res) => {
       .skip(skip)
       .limit(Number(limit));
 
-    res.json({ collections, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
+    // Producers see their movie's numbers only — never theatre identities.
+    const safe = req.user.role === 'producer'
+      ? collections.map((c) => {
+          const obj = c.toObject();
+          delete obj.theater_name;
+          delete obj.exhibitor_id;
+          obj.gst_number = undefined;
+          return obj;
+        })
+      : collections;
+
+    res.json({ collections: safe, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
@@ -291,8 +302,12 @@ const getMovieAnalytics = async (req, res) => {
       totalShows,
       totalDays: allCollections.length,
       theaterCount: theaterSummary.length,
-      dailyTrend,
-      theaterSummary,
+      // Producers get totals and trends only: no theatre identities or terms.
+      ...(req.user.role === 'producer'
+        ? {
+            dailyTrend: dailyTrend.map((d) => ({ date: d.date, day_name: d.day_name, gross: d.gross, net: d.net })),
+          }
+        : { dailyTrend, theaterSummary }),
       weeklySummary,
     });
   } catch (error) {

@@ -1,23 +1,34 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, refreshToken } = require('../controllers/authController');
-const { protect, admin } = require('../middleware/authMiddleware');
+const {
+  registerUser,
+  loginUser,
+  requestOtp,
+  verifyOtpLogin,
+  refreshToken,
+  changePassword,
+  setupMfa,
+  enableMfa,
+  logoutAll,
+} = require('../controllers/authController');
+const { protect, authorizeRole } = require('../middleware/authMiddleware');
 
-// @route   POST /api/auth/register
-// @access  Private (Admin)
-router.post('/register', protect, admin, registerUser);
+// Test route
+router.get('/test', (_req, res) => res.json({ message: 'Test route working' }));
 
-// Test route to isolate the issue
-router.get('/test', (req, res) => {
-  res.json({ message: 'Test route working' });
-});
-
-// @route   POST /api/auth/login
-// @access  Public
+// Public
 router.post('/login', loginUser);
+router.post('/otp/request', requestOtp);
+router.post('/otp/verify', verifyOtpLogin);
 
-// @route   POST /api/auth/refresh
-// @access  Private
+// Authenticated
 router.post('/refresh', protect, refreshToken);
+router.put('/password', protect, changePassword);
+router.post('/mfa/setup', protect, authorizeRole('admin', 'manager', 'producer'), setupMfa);
+router.post('/mfa/enable', protect, authorizeRole('admin', 'manager', 'producer'), enableMfa);
+router.post('/logout-all', protect, logoutAll);
+
+// Admin / founder creates users
+router.post('/register', protect, authorizeRole('admin', 'founder'), registerUser);
 
 module.exports = router;

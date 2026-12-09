@@ -1,8 +1,9 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { setCredentials, logout } from './authSlice';
+import { API_BASE } from '../utils/api';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: '/',
+  baseUrl: API_BASE,
   prepareHeaders: (headers, { getState }) => {
     const token = getState().auth.userInfo?.token;
     if (token) {
@@ -19,7 +20,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
     // Try to refresh token
     const refreshResult = await baseQuery(
       {
-        url: '/api/auth/refresh',
+        url: '/auth/refresh',
         method: 'POST',
       },
       api,
@@ -47,16 +48,16 @@ export const apiSlice = createApi({
   endpoints: (builder) => ({
     // Movies
     getMovies: builder.query({
-      query: () => '/api/movies',
+      query: () => '/movies',
       providesTags: ['Movie'],
     }),
     getMovieById: builder.query({
-      query: (id) => `/api/movies/${id}`,
+      query: (id) => `/movies/${id}`,
       providesTags: ['Movie'],
     }),
     createMovie: builder.mutation({
       query: (data) => ({
-        url: '/api/movies',
+        url: '/movies',
         method: 'POST',
         body: data,
       }),
@@ -64,7 +65,7 @@ export const apiSlice = createApi({
     }),
     updateMovie: builder.mutation({
       query: ({ id, ...data }) => ({
-        url: `/api/movies/${id}`,
+        url: `/movies/${id}`,
         method: 'PUT',
         body: data,
       }),
@@ -72,19 +73,19 @@ export const apiSlice = createApi({
     }),
     deleteMovie: builder.mutation({
       query: (id) => ({
-        url: `/api/movies/${id}`,
+        url: `/movies/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Movie'],
     }),
     // Exhibitors
     getExhibitors: builder.query({
-      query: () => '/api/exhibitors',
+      query: () => '/exhibitors',
       providesTags: ['Exhibitor'],
     }),
     createExhibitor: builder.mutation({
       query: (data) => ({
-        url: '/api/exhibitors',
+        url: '/exhibitors',
         method: 'POST',
         body: data,
       }),
@@ -92,7 +93,7 @@ export const apiSlice = createApi({
     }),
     updateExhibitor: builder.mutation({
       query: ({ id, ...data }) => ({
-        url: `/api/exhibitors/${id}`,
+        url: `/exhibitors/${id}`,
         method: 'PUT',
         body: data,
       }),
@@ -100,7 +101,7 @@ export const apiSlice = createApi({
     }),
     deleteExhibitor: builder.mutation({
       query: (id) => ({
-        url: `/api/exhibitors/${id}`,
+        url: `/exhibitors/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Exhibitor'],
@@ -108,14 +109,14 @@ export const apiSlice = createApi({
     // Assignments
     createAssignments: builder.mutation({
       query: (data) => ({
-        url: '/api/assignments',
+        url: '/assignments',
         method: 'POST',
         body: data,
       }),
       invalidatesTags: ['Assignment'],
     }),
     getAssignmentsByMovie: builder.query({
-      query: (movie_id) => `/api/assignments/${movie_id}`,
+      query: (movie_id) => `/assignments/${movie_id}`,
       providesTags: ['Assignment'],
     }),
   }),

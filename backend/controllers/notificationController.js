@@ -30,14 +30,16 @@ const FROM = process.env.SMTP_FROM || '"WE Distribution" <no-reply@we-distributi
 const sendEmail = async ({ to, subject, html }) => {
   if (!process.env.SMTP_USER && !process.env.SENDGRID_API_KEY) {
     console.log(`[Email] Not configured — would send to ${to}: ${subject}`);
-    return;
+    return { sent: false, reason: 'not_configured' };
   }
   try {
     const transporter = createTransporter();
     await transporter.sendMail({ from: FROM, to, subject, html });
     console.log(`[Email] Sent to ${to}: ${subject}`);
+    return { sent: true, reason: null };
   } catch (err) {
     console.error(`[Email] Failed to send to ${to}:`, err.message);
+    return { sent: false, reason: 'send_failed', error: err.message };
   }
 };
 
@@ -88,6 +90,22 @@ const collectionRejectedEmail = (exhibitorName, movieId, date, reason) => `
   </div>
 </div>`;
 
+const distributorOnboardingEmail = ({ organisationName, adminName, email, tempPassword, loginUrl, slug }) => `
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; background: #f9f9f9;">
+  <div style="background: white; border-radius: 8px; padding: 24px; border-left: 4px solid #3b82f6;">
+    <h2 style="color: #1e293b; margin-top: 0;">Your MEDMS distributor account is ready</h2>
+    <p style="color: #475569;">Hi ${adminName || 'there'}, ${organisationName} has been onboarded to the MEDMS platform. Use the demo credentials below to sign in, then set your own password.</p>
+    <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+      <tr><td style="padding: 8px; color: #64748b;">Login URL:</td><td style="padding: 8px; font-weight: 600;"><a href="${loginUrl}">${loginUrl}</a></td></tr>
+      <tr style="background: #f8fafc;"><td style="padding: 8px; color: #64748b;">Organisation slug:</td><td style="padding: 8px; font-weight: 600;">${slug}</td></tr>
+      <tr><td style="padding: 8px; color: #64748b;">Email:</td><td style="padding: 8px; font-weight: 600;">${email}</td></tr>
+      <tr style="background: #f8fafc;"><td style="padding: 8px; color: #64748b;">Temporary password:</td><td style="padding: 8px; font-weight: 600; font-family: monospace;">${tempPassword}</td></tr>
+    </table>
+    <p style="color: #475569;">Sign in, open <strong>Password</strong> from the navigation, and replace this temporary password. You can also use “Regenerate password” on your administrator account if you lose access.</p>
+    <p style="color: #94a3b8; font-size: 12px; margin-bottom: 0;">WE Movie Distribution Platform — Automated Notification</p>
+  </div>
+</div>`;
+
 // ── API Handlers ─────────────────────────────────────────────────────────────
 
 // @desc    Send test email
@@ -115,5 +133,6 @@ module.exports = {
   collectionSubmittedEmail,
   collectionApprovedEmail,
   collectionRejectedEmail,
+  distributorOnboardingEmail,
   sendTestEmail,
 };

@@ -27,6 +27,12 @@ const roles = [
     icon: 'Film',
     description: 'Producer viewing reports.',
   },
+  {
+    role: 'founder',
+    label: 'Founder',
+    icon: 'Crown',
+    description: 'Platform owner viewing the billing meter.',
+  },
 ];
 
 const RoleSelection = ({ onSelectRole }) => {

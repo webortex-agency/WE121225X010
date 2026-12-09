@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const ShowSchema = new mongoose.Schema({
   collection: { type: Number, required: true, default: 0 },
@@ -20,7 +21,7 @@ const DailyCollectionSchema = new mongoose.Schema({
     required: true,
   },
   theater_name: { type: String, required: true }, // Denormalized
-  gst_number: { type: String, required: true }, // Denormalized
+  gst_number: { type: String, default: null }, // Denormalized
   date: {
     type: Date,
     required: true,
@@ -60,8 +61,8 @@ const DailyCollectionSchema = new mongoose.Schema({
 
   status: {
     type: String,
-    enum: ['submitted', 'pending', 'approved', 'rejected'],
-    default: 'submitted',
+    enum: ['submitted', 'pending', 'approved', 'rejected', 'locked'],
+    default: 'pending',
   },
   approved_by: {
     type: mongoose.Schema.Types.ObjectId,
@@ -80,6 +81,10 @@ const DailyCollectionSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'LedgerEntry',
   },
+  is_demo: { type: Boolean, default: false },
 }, { timestamps: true });
 
-module.exports = mongoose.model('DailyCollection', DailyCollectionSchema);
+DailyCollectionSchema.index({ organisation_id: 1, exhibitor_id: 1, movie_id: 1, date: 1 });
+DailyCollectionSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.DailyCollection || mongoose.model('DailyCollection', DailyCollectionSchema);

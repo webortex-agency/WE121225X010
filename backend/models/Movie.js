@@ -1,10 +1,10 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const MovieSchema = new mongoose.Schema({
   movie_id: {
     type: String,
     required: true,
-    unique: true,
     trim: true,
   },
   title: {
@@ -33,7 +33,7 @@ const MovieSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   },
-  // Revenue sharing configuration (percentages)
+  // Legacy default only. Real terms live in Agreement.
   revenue_sharing: {
     distributor_percent: { type: Number, default: 60 },
     exhibitor_percent: { type: Number, default: 40 },
@@ -41,6 +41,11 @@ const MovieSchema = new mongoose.Schema({
   budget: { type: Number, default: 0 },
   language: { type: String, default: 'Hindi' },
   poster_url: { type: String, default: null },
+  is_demo: { type: Boolean, default: false },
 }, { timestamps: true });
 
-module.exports = mongoose.model('Movie', MovieSchema);
+// Codes are unique inside a tenant, not globally.
+MovieSchema.index({ organisation_id: 1, movie_id: 1 }, { unique: true });
+MovieSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.Movie || mongoose.model('Movie', MovieSchema);

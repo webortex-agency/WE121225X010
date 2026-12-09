@@ -14,19 +14,23 @@ const RoleBasedNavigation = ({ userRole = 'admin' }) => {
   const navigationConfig = {
     admin: [
       { path: '/admin-dashboard', label: 'Home', icon: 'LayoutDashboard' },
+      { path: '/admin/entries', label: 'Entry Review', icon: 'CheckSquare' },
       { path: '/statements', label: 'Statements', icon: 'FileText' },
       { path: '/admin/movies', label: 'Movies', icon: 'Film' },
       { path: '/admin/exhibitors', label: 'Exhibitors', icon: 'Building2' },
       { path: '/admin/analytics', label: 'Analytics', icon: 'BarChart3' },
+      { path: '/account/password', label: 'Password', icon: 'KeyRound' },
     ],
     manager: [
       { path: '/movie-manager-dashboard', label: 'Dashboard', icon: 'Film' },
+      { path: '/account/password', label: 'Password', icon: 'KeyRound' },
     ],
     exhibitor: [
       { path: '/exhibitor/dashboard', label: 'Dashboard', icon: 'LayoutDashboard' },
       { path: '/exhibitor/collections', label: 'Collections', icon: 'FileText' },
       { path: '/exhibitor/ledger', label: 'Ledger', icon: 'BookOpen' },
       { path: '/exhibitor/profile', label: 'Profile', icon: 'Settings' },
+      { path: '/account/password', label: 'Password', icon: 'KeyRound' },
     ],
   };
 

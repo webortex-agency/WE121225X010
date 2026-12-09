@@ -1,5 +1,10 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
+/**
+ * Append-only ledger postings. Once written, an entry is never edited; a
+ * correction is a new posting that references the original.
+ */
 const LedgerEntrySchema = new mongoose.Schema({
   ledger_id: {
     type: mongoose.Schema.Types.ObjectId,
@@ -53,4 +58,7 @@ const LedgerEntrySchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-module.exports = mongoose.model('LedgerEntry', LedgerEntrySchema);
+LedgerEntrySchema.index({ organisation_id: 1, ledger_id: 1, date: 1 });
+LedgerEntrySchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.LedgerEntry || mongoose.model('LedgerEntry', LedgerEntrySchema);

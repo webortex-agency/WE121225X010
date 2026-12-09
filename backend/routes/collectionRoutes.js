@@ -11,7 +11,7 @@ const {
   rejectCollection,
   getAdminStats,
 } = require('../controllers/collectionController');
-const { protect, admin, authorizeRole } = require('../middleware/authMiddleware');
+const { protect, admin, authorizeRole, verifyMovieAccess } = require('../middleware/authMiddleware');
 
 // All routes require authentication
 router.use(protect);
@@ -24,8 +24,8 @@ router.post('/', authorizeRole('exhibitor'), submitCollection);
 router.get('/my', authorizeRole('exhibitor'), getMyCollections);
 
 // Movie-specific (manager, producer, admin)
-router.get('/movie/:movie_id/analytics', authorizeRole('manager', 'producer', 'admin'), getMovieAnalytics);
-router.get('/movie/:movie_id', authorizeRole('manager', 'producer', 'admin'), getCollectionsByMovie);
+router.get('/movie/:movie_id/analytics', authorizeRole('manager', 'producer', 'admin'), verifyMovieAccess, getMovieAnalytics);
+router.get('/movie/:movie_id', authorizeRole('manager', 'producer', 'admin'), verifyMovieAccess, getCollectionsByMovie);
 
 // Admin: get all
 router.get('/', admin, getAllCollections);

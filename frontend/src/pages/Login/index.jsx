@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet';
+import { Link } from 'react-router-dom';
 import Icon from '../../components/AppIcon';
 import RoleSelection from '../login-authentication/components/RoleSelection';
 import LoginForm from '../login-authentication/components/LoginForm';
@@ -35,6 +36,12 @@ const LoginPage = () => {
               <LoginForm role={selectedRole} onBack={handleBack} />
             )}
           </div>
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Simple per-ticket pricing.{' '}
+            <Link to="/pricing" className="font-medium text-emerald-700 underline">
+              See pricing
+            </Link>
+          </p>
         </div>
       </div>
     </div>

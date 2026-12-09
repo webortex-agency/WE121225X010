@@ -1,9 +1,13 @@
 import React from "react";
 import Routes from "./Routes";
+import DemoBanner from "./components/DemoBanner";
 
 function App() {
   return (
-    <Routes />
+    <>
+      <DemoBanner />
+      <Routes />
+    </>
   );
 }
 

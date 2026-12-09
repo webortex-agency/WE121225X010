@@ -25,7 +25,7 @@ export default defineConfig({
     allowedHosts: [".amazonaws.com", ".builtwithrocket.new"],
     proxy: {
       '/api': {
-        target: 'https://we-121225-x010-b.vercel.app/',
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5000',
         changeOrigin: true,
       },
     },

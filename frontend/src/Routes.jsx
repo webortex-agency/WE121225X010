@@ -20,6 +20,12 @@ import ExhibitorCollectionsPage from "./pages/exhibitor-dashboard/pages/Collecti
 import ExhibitorLedgerPage from "./pages/exhibitor-dashboard/pages/LedgerPage";
 import ExhibitorProfilePage from "./pages/exhibitor-dashboard/pages/ProfilePage";
 import StatementsPage from "./pages/statements";
+import PricingPage from "./pages/pricing";
+import EntryPage from "./pages/entry/EntryPage";
+import FounderDashboard from "./pages/founder-dashboard";
+import ChangePasswordPage from "./pages/account/ChangePasswordPage";
+import RoleRoute from "./components/RoleRoute";
+import AdminEntryReview from "./pages/admin-entry-review";
 
 const Routes = () => {
   return (
@@ -28,9 +34,20 @@ const Routes = () => {
         <ScrollToTop />
         <RouterRoutes>
           <Route path="/" element={<LoginPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
+            <Route path="/account/password" element={<ChangePasswordPage />} />
+            <Route element={<RoleRoute roles={["exhibitor"]} />}>
+              <Route path="/entry" element={<EntryPage />} />
+            </Route>
+            <Route element={<RoleRoute roles={["founder"]} />}>
+              <Route path="/founder-dashboard" element={<FounderDashboard />} />
+            </Route>
+            <Route element={<RoleRoute roles={["admin", "manager"]} />}>
+              <Route path="/admin/entries" element={<AdminEntryReview />} />
+            </Route>
             <Route
               path="/closing-statement-generation"
               element={<ClosingStatementGeneration />}

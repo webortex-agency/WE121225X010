@@ -45,16 +45,22 @@ const getUserById = async (req, res) => {
 const createUser = async (req, res) => {
   const { name, email, password, role, assigned_movie_id, exhibitor_id } = req.body;
 
-  if (!name || !email || !password || !role) {
-    return res.status(400).json({ message: 'name, email, password, and role are required' });
+  if (!name || !email || !role) {
+    return res.status(400).json({ message: 'name, email and role are required' });
+  }
+  if (role === 'founder') {
+    return res.status(403).json({ message: 'Founder accounts cannot be created from a tenant' });
+  }
+  if (role !== 'exhibitor' && (!password || password.length < 8)) {
+    return res.status(400).json({ message: 'Password of at least 8 characters is required for this role' });
   }
 
   try {
     const exists = await User.findOne({ email });
-    if (exists) return res.status(400).json({ message: 'User with this email already exists' });
+    if (exists) return res.status(400).json({ message: 'User with this email already exists in this organisation' });
 
     const salt = await bcrypt.genSalt(10);
-    const password_hash = await bcrypt.hash(password, salt);
+    const password_hash = password ? await bcrypt.hash(password, salt) : undefined;
 
     const user = await User.create({
       name,
@@ -63,6 +69,7 @@ const createUser = async (req, res) => {
       role,
       assigned_movie_id,
       exhibitor_id,
+      organisation_id: req.user.organisation_id,
       created_by: req.user._id,
     });
 
@@ -74,10 +81,9 @@ const createUser = async (req, res) => {
       assigned_movie_id: user.assigned_movie_id,
       status: user.status,
       createdAt: user.createdAt,
-      token: jwt.sign({ user_id: user._id }, process.env.JWT_SECRET, { expiresIn: '24h' }),
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    res.status(500).json({ message: 'Could not create user' });
   }
 };
 

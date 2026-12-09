@@ -1,16 +1,15 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const ExhibitorSchema = new mongoose.Schema({
   exhibitor_id: {
     type: String,
     required: true,
-    unique: true,
     trim: true,
   },
   name: {
     type: String,
     required: true,
-    unique: true,
     trim: true,
   },
   theater_location: {
@@ -24,11 +23,22 @@ const ExhibitorSchema = new mongoose.Schema({
   email: {
     type: String,
     required: true,
-    unique: true,
+  },
+  gst_number: {
+    type: String,
+    default: null,
+  },
+  seat_capacity: {
+    type: Number,
+    default: null,
+  },
+  price_slabs: {
+    min: { type: Number, default: null },
+    max: { type: Number, default: null },
   },
   login_credentials: {
-    email: { type: String, required: true, unique: true },
-    password_hash: { type: String, required: true },
+    email: { type: String, default: null },
+    password_hash: { type: String, default: null },
     created_date: { type: Date, default: Date.now },
     last_login: { type: Date },
   },
@@ -41,6 +51,13 @@ const ExhibitorSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   },
+  is_demo: { type: Boolean, default: false },
 }, { timestamps: true });
 
-module.exports = mongoose.model('Exhibitor', ExhibitorSchema);
+// Theatre names/emails are unique inside a tenant, not globally.
+ExhibitorSchema.index({ organisation_id: 1, exhibitor_id: 1 }, { unique: true });
+ExhibitorSchema.index({ organisation_id: 1, name: 1 });
+ExhibitorSchema.index({ organisation_id: 1, email: 1 });
+ExhibitorSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.Exhibitor || mongoose.model('Exhibitor', ExhibitorSchema);

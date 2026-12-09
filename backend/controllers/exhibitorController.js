@@ -6,7 +6,7 @@ const bcrypt = require('bcryptjs');
 // @route   POST /api/exhibitors
 // @access  Private (Admin)
 const createExhibitor = async (req, res) => {
-  const { name, theater_location, contact, email } = req.body;
+  const { name, theater_location, contact, email, gst_number, seat_capacity, price_slabs } = req.body;
 
   // Validation
   if (!name || !name.trim()) {
@@ -18,15 +18,18 @@ const createExhibitor = async (req, res) => {
   if (!email || !email.trim()) {
     return res.status(400).json({ message: 'Email is required' });
   }
+  if (!contact || !contact.trim()) {
+    return res.status(400).json({ message: 'Contact phone is required for the exhibitor login' });
+  }
 
   try {
     const exhibitorExists = await Exhibitor.findOne({ $or: [{ email }, { name }] });
 
     if (exhibitorExists) {
-      return res.status(400).json({ message: 'Exhibitor with this email or name already exists' });
+      return res.status(400).json({ message: 'Exhibitor with this email or name already exists in this organisation' });
     }
 
-    // Generate exhibitor_id
+    // Generate exhibitor_id inside the tenant
     const count = await Exhibitor.countDocuments();
     const exhibitor_id = `EXH-${(count + 1).toString().padStart(3, '0')}`;
 
@@ -41,6 +44,9 @@ const createExhibitor = async (req, res) => {
       theater_location,
       contact,
       email,
+      gst_number: gst_number || null,
+      seat_capacity: seat_capacity ? Number(seat_capacity) : null,
+      price_slabs: price_slabs || { min: null, max: null },
       created_by: req.user.id,
       login_credentials: {
         email: login_email,
@@ -52,11 +58,13 @@ const createExhibitor = async (req, res) => {
 
     // Create a corresponding user account for the exhibitor
     await User.create({
-      name: name, // Use theater name as user name
+      name, // Use theater name as user name
       email: login_email,
+      phone: contact,
       password_hash: hashedPassword,
       role: 'exhibitor',
       exhibitor_id: createdExhibitor._id,
+      organisation_id: req.user.organisation_id,
       created_by: req.user.id,
     });
 

@@ -2,6 +2,10 @@ const PDFDocument = require('pdfkit');
 const DailyCollection = require('../models/DailyCollection');
 const PictureClosingStatement = require('../models/PictureClosingStatement');
 const Movie = require('../models/Movie');
+const Agreement = require('../models/Agreement');
+const GstRule = require('../models/GstRule');
+const Exhibitor = require('../models/Exhibitor');
+const { computeSettlement, resolveGstRate, ruleVersion } = require('../utils/calculations/engine');
 
 // Helper: format Indian currency
 const formatINR = (n) =>
@@ -33,26 +37,90 @@ const generateStatement = async (req, res) => {
       return res.status(404).json({ message: 'No approved collections found for the given criteria' });
     }
 
-    // Build day-wise data
-    const day_wise_data = collections.map((c, i) => ({
-      date: c.date,
-      day_number: i + 1,
-      gross: c.totals.collection,
-      expenses: c.expenses?.total || 0,
-      net: c.net_collection,
-      theater_rent: 0, // can be enhanced later
-      share: Math.round(c.net_collection * 0.5), // 50% share by default
-      shows: c.totals.total_shows,
-      audience: 0,
+    // Resolve configurable terms instead of hard-coded percentages.
+    const exhibitor = await Exhibitor.findOne({ name: theater_name });
+    const agreement = exhibitor
+      ? await Agreement.findOne({ movie_id, theatre_id: exhibitor._id }).sort({ version: -1, effective_from: -1 })
+      : null;
+
+    const terms = agreement
+      ? agreement.toObject()
+      : {
+          type: 'percentage',
+          distributor_percent: movie.revenue_sharing?.distributor_percent ?? 60,
+          exhibitor_percent: movie.revenue_sharing?.exhibitor_percent ?? 40,
+          producer_share_percent_of_distributor: 0,
+          fixed_hire: 0,
+          mg_amount: 0,
+          week_terms: [],
+        };
+
+    const gstRules = (await GstRule.find({})).map((r) => ({
+      slabMin: r.slab_min,
+      slabMax: r.slab_max,
+      rate: r.rate,
+      gstInclusive: r.gst_inclusive,
+      effectiveFrom: r.effective_from,
     }));
 
-    const total_gross = day_wise_data.reduce((s, d) => s + d.gross, 0);
-    const total_expenses = day_wise_data.reduce((s, d) => s + d.expenses, 0);
-    const total_net = day_wise_data.reduce((s, d) => s + d.net, 0);
-    const total_theater_rent = day_wise_data.reduce((s, d) => s + d.theater_rent, 0);
-    const total_share = day_wise_data.reduce((s, d) => s + d.share, 0);
-    const gst_amount = Math.round(total_net * 0.18);
-    const total_payable = total_net - gst_amount;
+    const producerConfigured = Number(terms.producer_share_percent_of_distributor) > 0;
+
+    // Build day-wise data using the deterministic engine.
+    const day_wise_data = collections.map((c, i) => {
+      const rates = ['matinee', 'afternoon', 'first_show', 'second_show']
+        .map((k) => Number(c.shows?.[k]?.ticket_rate) || 0)
+        .filter((n) => n > 0);
+      const representativePrice = rates.length ? Math.max(...rates) : 0;
+
+      const rule = resolveGstRate(gstRules, { ticketPrice: representativePrice, date: c.date });
+      const settlement = computeSettlement({
+        gross: c.totals.collection,
+        expenses: c.expenses?.total || 0,
+        gstRate: rule?.rate || 0,
+        gstInclusive: rule?.gstInclusive ?? true,
+        weekNumber: c.week_number || 1,
+        terms,
+      });
+
+      return {
+        date: c.date,
+        day_number: i + 1,
+        gross: settlement.gross,
+        expenses: settlement.expenses,
+        net: settlement.netOfGst,
+        theater_rent: settlement.distributorTake,
+        share: settlement.exhibitorShare,
+        shows: c.totals.total_shows,
+        audience: 0,
+        _settlement: settlement,
+      };
+    });
+
+    const version = ruleVersion({ agreementVersion: agreement?.version || 1, gstRules, terms });
+
+    const totals = day_wise_data.reduce(
+      (acc, d) => {
+        acc.total_gross += d.gross;
+        acc.total_expenses += d.expenses;
+        acc.total_net += d.net;
+        acc.total_theater_rent += d.theater_rent;
+        acc.total_share += d.share;
+        acc.gst_amount += d._settlement.gst;
+        acc.total_payable += producerConfigured ? d._settlement.producerShare : d._settlement.distributorShare;
+        return acc;
+      },
+      {
+        total_gross: 0,
+        total_expenses: 0,
+        total_net: 0,
+        total_theater_rent: 0,
+        total_share: 0,
+        gst_amount: 0,
+        total_payable: 0,
+      }
+    );
+
+    day_wise_data.forEach((d) => delete d._settlement);
 
     const statement = await PictureClosingStatement.create({
       movie_id,
@@ -60,19 +128,12 @@ const generateStatement = async (req, res) => {
       date_from: new Date(date_from),
       date_to: new Date(date_to),
       day_wise_data,
-      totals: {
-        total_gross,
-        total_expenses,
-        total_net,
-        total_theater_rent,
-        total_share,
-        gst_amount,
-        total_payable,
-      },
+      totals,
+      rule_version: version,
       generated_by: req.user._id,
     });
 
-    res.status(201).json({ message: 'Statement generated', statement });
+    res.status(201).json({ message: 'Statement generated', statement, rule_version: version });
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
@@ -222,7 +283,7 @@ const downloadStatementPDF = async (req, res) => {
       ['Total Expenses', `- ${formatINR(statement.totals.total_expenses)}`],
       ['Total Net Collection', formatINR(statement.totals.total_net)],
       ['Theater Rent', `- ${formatINR(statement.totals.total_theater_rent)}`],
-      ['GST (18%)', `- ${formatINR(statement.totals.gst_amount)}`],
+      ['GST', `- ${formatINR(statement.totals.gst_amount)}`],
       ['Total Payable to Producer', formatINR(statement.totals.total_payable)],
     ];
 

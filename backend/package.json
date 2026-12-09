@@ -5,8 +5,12 @@
   "scripts": {
     "start": "nodemon server.js",
     "server": "nodemon server.js",
-    "seed": "node seeder.js",
-    "test": "jest"
+    "seed": "node seedDemo.js",
+    "seed:legacy": "node seeder.js",
+    "migrate:tenant": "node migrateToTenant.js",
+    "db:indexes": "node scripts/checkIndexes.js",
+    "smoke": "node scripts/smokeTest.js",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

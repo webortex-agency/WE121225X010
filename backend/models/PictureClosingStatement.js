@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { tenantPlugin } = require('../utils/tenantPlugin');
 
 const DayWiseDataSchema = new mongoose.Schema({
   date: { type: Date, required: true },
@@ -41,6 +42,7 @@ const PictureClosingStatementSchema = new mongoose.Schema({
     total_payable: { type: Number, default: 0 },
   },
   weekly_summary: { type: Map, of: Number },
+  rule_version: { type: String, default: null },
   generated_by: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
@@ -52,4 +54,7 @@ const PictureClosingStatementSchema = new mongoose.Schema({
   },
 }, { timestamps: { createdAt: 'generated_date' } });
 
-module.exports = mongoose.model('PictureClosingStatement', PictureClosingStatementSchema);
+PictureClosingStatementSchema.index({ organisation_id: 1, movie_id: 1, theater_name: 1 });
+PictureClosingStatementSchema.plugin(tenantPlugin);
+
+module.exports = mongoose.models.PictureClosingStatement || mongoose.model('PictureClosingStatement', PictureClosingStatementSchema);

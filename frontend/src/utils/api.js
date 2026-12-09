@@ -3,7 +3,9 @@
  * Reads the auth token from localStorage automatically.
  */
 
-const BASE_URL = '/api';
+const RAW_BASE = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
+export const API_BASE = RAW_BASE || '/api';
+const BASE_URL = API_BASE;
 
 const getToken = () => {
   try {
@@ -195,3 +197,95 @@ export const updateMe = (data) => request('PUT', '/users/me', data);
 
 export const getAssignmentsByMovie = (movie_id) =>
   request('GET', `/assignments/movie/${movie_id}`);
+
+// ── Meta ─────────────────────────────────────────────────────────────────────
+
+export const getMeta = () => request('GET', '/meta');
+
+// ── Per-show entries ─────────────────────────────────────────────────────────
+
+export const submitEntry = (data) => request('POST', '/entries', data);
+
+export const getMyEntries = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return request('GET', `/entries/my${qs ? `?${qs}` : ''}`);
+};
+
+export const getEntryPrefill = () => request('GET', '/entries/prefill');
+
+export const updateEntry = (id, data) => request('PUT', `/entries/${id}`, data);
+
+export const uploadEntrySlip = async (id, file) => {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append('slip', file);
+  const res = await fetch(`${BASE_URL}/entries/${id}/slip`, {
+    method: 'POST',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ message: res.statusText }));
+    throw new Error(err.message || 'Slip upload failed');
+  }
+  return res.json();
+};
+
+export const getReviewEntries = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return request('GET', `/entries/review${qs ? `?${qs}` : ''}`);
+};
+
+export const approveEntry = (id) => request('PUT', `/entries/${id}/approve`, {});
+
+export const rejectEntry = (id, reason) => request('PUT', `/entries/${id}/reject`, { reason });
+
+export const correctEntry = (id, data) => request('POST', `/entries/${id}/correct`, data);
+
+export const getVerifiedBooks = (movie_id) => request('GET', `/entries/verified-books/${movie_id}`);
+
+// ── Founder desk (billing meter only) ────────────────────────────────────────
+
+export const getFounderTenants = () => request('GET', '/founder/tenants');
+
+export const onboardDistributor = (data) => request('POST', '/founder/tenants/onboard', data);
+
+export const resetTenantAdminPassword = (id) =>
+  request('POST', `/founder/tenants/${id}/reset-admin-password`, {});
+
+export const getFounderTrends = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return request('GET', `/founder/trends${qs ? `?${qs}` : ''}`);
+};
+
+export const getFounderTenantUsage = (id) => request('GET', `/founder/tenants/${id}/usage`);
+
+export const getFounderProjection = (params = {}) => {
+  const qs = new URLSearchParams(params).toString();
+  return request('GET', `/founder/projection${qs ? `?${qs}` : ''}`);
+};
+
+// ── Account ──────────────────────────────────────────────────────────────────
+
+export const changePassword = (data) => request('PUT', '/auth/password', data);
+
+// ── Billing ──────────────────────────────────────────────────────────────────
+
+export const getBillingMeter = () => request('GET', '/billing/meter');
+
+export const getBillingRecords = () => request('GET', '/billing/records');
+
+export const closeMovieBilling = (movie_id, data = {}) =>
+  request('POST', `/billing/close/${movie_id}`, data);
+
+export const createBillingInvoice = () => request('POST', '/billing/invoice', {});
+
+export const billingInvoicePdfUrl = (id) => `${BASE_URL}/billing/invoice/${id}/pdf`;
+
+// ── Exhibitor OTP login ──────────────────────────────────────────────────────
+
+export const requestExhibitorOtp = (identifier) =>
+  request('POST', '/auth/otp/request', { identifier });
+
+export const verifyExhibitorOtp = (identifier, code) =>
+  request('POST', '/auth/otp/verify', { identifier, code });
