@@ -5,15 +5,32 @@ import Icon from '../../../components/AppIcon';
 const MovieCard = ({ movie, onEdit, onViewCollections }) => {
   const [imageError, setImageError] = useState(false);
 
-  const formatCurrency = (amount) => {
-    if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(1)}Cr`;
-    } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(1)}L`;
-    } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
-    }
+  const id = movie?._id || movie?.movie_id || movie?.id;
+  const status = (movie?.status || 'active').toLowerCase();
+  const title = movie?.title || 'Untitled movie';
+  const releaseDate = movie?.releaseDate || movie?.release_date;
+  const posterUrl = movie?.posterUrl || movie?.poster_url;
+  const budget = Number(movie?.budget) || 0;
+  const duration = movie?.duration ?? movie?.runtime ?? null;
+  const exhibitorCount =
+    movie?.exhibitorCount ?? movie?.exhibitor_count ?? movie?.assignments?.length ?? 0;
+  const totalCollections = Number(movie?.totalCollections ?? movie?.total_collections) || 0;
+
+  const formatCurrency = (value) => {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return '—';
+    if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(1)}Cr`;
+    if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
+    return `₹${amount.toLocaleString('en-IN')}`;
   };
+
+  const formattedRelease = (() => {
+    if (!releaseDate) return '—';
+    const date = new Date(releaseDate);
+    return Number.isNaN(date.getTime())
+      ? '—'
+      : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  })();
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -29,20 +46,20 @@ const MovieCard = ({ movie, onEdit, onViewCollections }) => {
   };
 
   // Backend may return `genre` (string) or `genres` (array) — normalise to array
-  const genres = Array.isArray(movie.genres)
+  const genres = Array.isArray(movie?.genres)
     ? movie.genres
-    : movie.genre
+    : movie?.genre
     ? [movie.genre]
     : [];
 
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+    <div className="overflow-hidden rounded-[28px] border border-[#E6DFD3] bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift">
       {/* Movie Poster */}
-      <div className="relative h-64 bg-muted flex items-center justify-center">
-        {movie.posterUrl && !imageError ? (
+      <div className="relative flex h-64 items-center justify-center bg-[#F5F0E7]">
+        {posterUrl && !imageError ? (
           <img
-            src={movie.posterUrl}
-            alt={`${movie.title} poster`}
+            src={posterUrl}
+            alt={`${title} poster`}
             className="w-full h-full object-cover"
             onError={() => setImageError(true)}
           />
@@ -55,25 +72,19 @@ const MovieCard = ({ movie, onEdit, onViewCollections }) => {
         
         {/* Status Badge */}
         <div className="absolute top-3 right-3">
-          <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(movie.status)}`}>
-            {movie.status.charAt(0).toUpperCase() + movie.status.slice(1)}
+          <span className={`rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${getStatusColor(status)}`}>
+            {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
         </div>
       </div>
 
       {/* Movie Details */}
-      <div className="p-4">
+      <div className="p-5">
         <div className="mb-3">
-          <h3 className="text-lg font-semibold text-foreground mb-1 line-clamp-2">
-            {movie.title}
+          <h3 className="mb-1 line-clamp-2 text-lg font-semibold tracking-tight text-[#111111]">
+            {title}
           </h3>
-          <p className="text-sm text-muted-foreground">
-            Released: {new Date(movie.releaseDate).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric'
-            })}
-          </p>
+          <p className="text-sm text-muted-foreground">Released: {formattedRelease}</p>
         </div>
 
         {/* Genres */}
@@ -81,7 +92,7 @@ const MovieCard = ({ movie, onEdit, onViewCollections }) => {
           {genres.slice(0, 3).map((genre) => (
             <span
               key={genre}
-              className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded"
+              className="rounded-full bg-[#EEE7FB] px-2.5 py-1 text-[11px] font-medium text-[#6D4EDB]"
             >
               {genre}
             </span>
@@ -96,23 +107,23 @@ const MovieCard = ({ movie, onEdit, onViewCollections }) => {
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3 mb-4 text-sm">
           <div>
-            <p className="text-muted-foreground">Budget</p>
-            <p className="font-medium text-foreground">{formatCurrency(movie.budget)}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Budget</p>
+            <p className="font-medium text-foreground">{formatCurrency(budget)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Duration</p>
-            <p className="font-medium text-foreground">{movie.duration} min</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Duration</p>
+            <p className="font-medium text-foreground">{duration ? `${duration} min` : '—'}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Exhibitors</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Exhibitors</p>
             <p className="font-medium text-foreground flex items-center gap-1">
               <Icon name="Building2" size={14} />
-              {movie.exhibitorCount}
+              {exhibitorCount}
             </p>
           </div>
           <div>
-            <p className="text-muted-foreground">Collections</p>
-            <p className="font-medium text-foreground">{formatCurrency(movie.totalCollections)}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Collections</p>
+            <p className="font-medium text-foreground">{formatCurrency(totalCollections)}</p>
           </div>
         </div>
 
@@ -131,7 +142,7 @@ const MovieCard = ({ movie, onEdit, onViewCollections }) => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onViewCollections(movie.id)}
+            onClick={() => onViewCollections(id)}
             iconName="BarChart3"
             iconPosition="left"
             className="flex-1"

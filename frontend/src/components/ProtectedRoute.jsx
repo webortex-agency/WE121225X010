@@ -1,17 +1,23 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 const ProtectedRoute = () => {
   const { userInfo } = useSelector((state) => state.auth);
+  const location = useLocation();
 
-  // Check if user is authenticated
-  if (userInfo) {
-    return <Outlet />;
+  if (!userInfo?.token || !userInfo?.user) {
+    return <Navigate to="/" replace />;
   }
 
-  // If not authenticated, redirect to the login page
-  return <Navigate to="/" replace />;
+  if (
+    userInfo.user.must_change_password &&
+    location.pathname !== '/account/password'
+  ) {
+    return <Navigate to="/account/password" replace />;
+  }
+
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

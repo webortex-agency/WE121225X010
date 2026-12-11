@@ -82,7 +82,7 @@ const ExhibitorDetailsPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[#F6F2EA] flex items-center justify-center">
         <Icon name="Loader2" size={40} className="animate-spin text-primary" />
       </div>
     );
@@ -90,7 +90,7 @@ const ExhibitorDetailsPage = () => {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[#F6F2EA] flex items-center justify-center">
         <div className="text-center">
           <Icon name="AlertCircle" size={48} className="mx-auto mb-4 text-muted-foreground" />
           <h2 className="text-xl font-semibold text-foreground mb-2">Exhibitor Not Found</h2>
@@ -107,10 +107,10 @@ const ExhibitorDetailsPage = () => {
     : 'bg-gray-100 text-gray-800 border-gray-200';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="admin" />
 
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
           <div className="mb-6">
             <div className="flex items-center gap-4 mb-4">
@@ -119,8 +119,8 @@ const ExhibitorDetailsPage = () => {
               </Button>
               <div className="flex-1">
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-foreground">{exhibitor.name}</h1>
-                  <span className={`px-2 py-1 text-xs font-medium rounded border ${statusColor}`}>
+                  <h1 className="text-3xl font-semibold tracking-tight text-[#111111]">{exhibitor.name}</h1>
+                  <span className={`rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${statusColor}`}>
                     {exhibitor.status}
                   </span>
                   <span className="text-xs text-muted-foreground font-mono">{exhibitor.exhibitor_id}</span>
@@ -133,14 +133,14 @@ const ExhibitorDetailsPage = () => {
             </div>
           </div>
 
-          <div className="bg-card border border-border rounded-lg overflow-hidden">
+          <div className="app-card overflow-hidden">
             <div className="border-b border-border overflow-x-auto">
               <div className="flex">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+                    className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-5 py-4 text-sm font-medium transition-colors ${
                       activeTab === tab.id
                         ? 'border-primary text-primary bg-primary/5'
                         : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -153,7 +153,7 @@ const ExhibitorDetailsPage = () => {
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-6 lg:p-7">
               {/* ── Overview ─────────────────────────────────────── */}
               {activeTab === 'overview' && (
                 <div className="space-y-6">
@@ -193,13 +193,13 @@ const ExhibitorDetailsPage = () => {
                           { label: 'Pending', value: collectionStats.pending, color: 'text-amber-600' },
                           { label: 'Rejected', value: collectionStats.rejected, color: 'text-red-600' },
                         ].map((s) => (
-                          <div key={s.label} className="bg-muted/30 rounded-lg p-3">
+                          <div key={s.label} className="rounded-2xl bg-[#F7F3EB] p-4">
                             <p className="text-xs text-muted-foreground">{s.label}</p>
                             <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
                           </div>
                         ))}
                       </div>
-                      <div className="bg-primary/5 border border-primary/20 rounded-lg p-3">
+                      <div className="rounded-2xl border border-[#FFD6D1] bg-[#FFF2F0] p-4">
                         <p className="text-xs text-muted-foreground">Total Revenue Credited</p>
                         <p className="text-2xl font-bold text-primary">{fmt(collectionStats.totalRevenue)}</p>
                         {ledger && (
@@ -327,7 +327,7 @@ const ExhibitorDetailsPage = () => {
                           { label: 'Opening Balance', value: fmt(ledger.starting_balance) },
                           { label: 'Last Entry', value: ledger.last_entry_date ? new Date(ledger.last_entry_date).toLocaleDateString('en-IN') : 'N/A' },
                         ].map((s) => (
-                          <div key={s.label} className="bg-muted/30 rounded-lg p-3">
+                          <div key={s.label} className="rounded-2xl bg-[#F7F3EB] p-4">
                             <p className="text-xs text-muted-foreground">{s.label}</p>
                             <p className="font-semibold text-foreground text-sm mt-1">{s.value}</p>
                           </div>

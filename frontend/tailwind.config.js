@@ -8,55 +8,170 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        border: 'var(--color-border)', // slate-200
-        input: 'var(--color-input)', // slate-200
-        ring: 'var(--color-ring)', // blue-800
-        background: 'var(--color-background)', // slate-50
-        foreground: 'var(--color-foreground)', // slate-900
+        border: 'var(--color-border)', // warm line
+        input: 'var(--color-input)',
+        ring: 'var(--color-ring)',
+        background: 'var(--color-background)',
+        foreground: 'var(--color-foreground)',
         primary: {
-          DEFAULT: 'var(--color-primary)', // blue-800
-          foreground: 'var(--color-primary-foreground)', // white
+          DEFAULT: 'var(--color-primary)',
+          foreground: 'var(--color-primary-foreground)',
         },
         secondary: {
-          DEFAULT: 'var(--color-secondary)', // slate-500
-          foreground: 'var(--color-secondary-foreground)', // white
+          DEFAULT: 'var(--color-secondary)',
+          foreground: 'var(--color-secondary-foreground)',
         },
         destructive: {
-          DEFAULT: 'var(--color-destructive)', // red-500
-          foreground: 'var(--color-destructive-foreground)', // white
+          DEFAULT: 'var(--color-destructive)',
+          foreground: 'var(--color-destructive-foreground)',
         },
         muted: {
-          DEFAULT: 'var(--color-muted)', // slate-100
-          foreground: 'var(--color-muted-foreground)', // slate-600
+          DEFAULT: 'var(--color-muted)',
+          foreground: 'var(--color-muted-foreground)',
         },
         accent: {
-          DEFAULT: 'var(--color-accent)', // emerald-600
-          foreground: 'var(--color-accent-foreground)', // white
+          DEFAULT: 'var(--color-accent)',
+          foreground: 'var(--color-accent-foreground)',
         },
         popover: {
-          DEFAULT: 'var(--color-popover)', // white
-          foreground: 'var(--color-popover-foreground)', // slate-900
+          DEFAULT: 'var(--color-popover)',
+          foreground: 'var(--color-popover-foreground)',
         },
         card: {
-          DEFAULT: 'var(--color-card)', // white
-          foreground: 'var(--color-card-foreground)', // slate-900
+          DEFAULT: 'var(--color-card)',
+          foreground: 'var(--color-card-foreground)',
         },
         success: {
-          DEFAULT: 'var(--color-success)', // emerald-500
-          foreground: 'var(--color-success-foreground)', // white
+          DEFAULT: 'var(--color-success)',
+          foreground: 'var(--color-success-foreground)',
         },
         warning: {
-          DEFAULT: 'var(--color-warning)', // amber-500
-          foreground: 'var(--color-warning-foreground)', // white
+          DEFAULT: 'var(--color-warning)',
+          foreground: 'var(--color-warning-foreground)',
         },
         error: {
-          DEFAULT: 'var(--color-error)', // red-500
-          foreground: 'var(--color-error-foreground)', // white
+          DEFAULT: 'var(--color-error)',
+          foreground: 'var(--color-error-foreground)',
+        },
+        /**********************************************
+         * Warm dashboard palette. Existing screens use
+         * Tailwind scale names heavily, so remapping
+         * them gives the whole app the new theme.
+         **********************************************/
+        slate: {
+          50: '#FBF8F2',
+          100: '#F5F0E7',
+          200: '#E8E1D4',
+          300: '#D8CEBC',
+          400: '#A99D8A',
+          500: '#7D7263',
+          600: '#5D5448',
+          700: '#423C33',
+          800: '#2A2621',
+          900: '#111111',
+          950: '#0A0A0A',
+        },
+        emerald: {
+          50: '#FFF1EE',
+          100: '#FFE1DB',
+          200: '#FFC4B8',
+          300: '#FF9E8B',
+          400: '#FF7360',
+          500: '#FF4B3E',
+          600: '#F0382B',
+          700: '#C92A20',
+          800: '#A3231B',
+          900: '#7D1C16',
+        },
+        green: {
+          50: '#EFFBF4',
+          100: '#DDF5E6',
+          200: '#B9EBCE',
+          300: '#86DBAE',
+          400: '#4CC88A',
+          500: '#22AD6B',
+          600: '#1E9E63',
+          700: '#157A4B',
+          800: '#0F5E3A',
+          900: '#0A442A',
+        },
+        blue: {
+          50: '#F4F1FF',
+          100: '#EAE4FF',
+          200: '#D8CCFF',
+          300: '#BDA9FF',
+          400: '#A78BFA',
+          500: '#9275F6',
+          600: '#7C6AF2',
+          700: '#6454D8',
+          800: '#5043B4',
+          900: '#3F378F',
+        },
+        indigo: {
+          50: '#F5F2FF',
+          100: '#ECE6FF',
+          200: '#DCD1FF',
+          300: '#C4B2FF',
+          400: '#AE97FB',
+          500: '#987CF5',
+          600: '#8267E8',
+          700: '#6B52CC',
+          800: '#5642A6',
+          900: '#463786',
+        },
+        purple: {
+          50: '#F8F3FF',
+          100: '#F0E6FF',
+          200: '#E3D1FF',
+          300: '#CDB0FF',
+          400: '#B994FB',
+          500: '#A47AF5',
+          600: '#8D63E4',
+          700: '#754EC4',
+          800: '#5F3FA0',
+          900: '#4E3482',
+        },
+        violet: {
+          50: '#F8F3FF',
+          100: '#F0E6FF',
+          200: '#E3D1FF',
+          300: '#CDB0FF',
+          400: '#B994FB',
+          500: '#A47AF5',
+          600: '#8D63E4',
+          700: '#754EC4',
+          800: '#5F3FA0',
+          900: '#4E3482',
+        },
+        amber: {
+          50: '#FFF9EE',
+          100: '#FDF0DC',
+          200: '#F8DFB6',
+          300: '#F2C97F',
+          400: '#EBB35A',
+          500: '#E9A93C',
+          600: '#D08A22',
+          700: '#A96A18',
+          800: '#855316',
+          900: '#6B4315',
+        },
+        rose: {
+          50: '#FFF2F0',
+          100: '#FFE3DF',
+          200: '#FFC9C0',
+          300: '#FFA99A',
+          400: '#FF8270',
+          500: '#FF5D4A',
+          600: '#ED3E2C',
+          700: '#C72E20',
+          800: '#A3281C',
+          900: '#7E2118',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'Courier New', 'monospace'],
+        sans: ['Roboto', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        display: ['Poppins', 'system-ui', 'sans-serif'],
+        mono: ['Roboto', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Courier New', 'monospace'],
       },
       fontSize: {
         xs: ['0.75rem', { lineHeight: '1rem' }],
@@ -73,14 +188,19 @@ module.exports = {
         '112': '28rem',
       },
       boxShadow: {
-        sm: 'var(--shadow-sm)',
-        md: 'var(--shadow-md)',
-        lg: 'var(--shadow-lg)',
+        sm: '0 1px 2px 0 rgba(17, 17, 17, 0.04)',
+        md: '0 8px 24px -12px rgba(17, 17, 17, 0.12)',
+        lg: '0 20px 50px -24px rgba(17, 17, 17, 0.18)',
+        card: '0 2px 12px rgba(17, 17, 17, 0.04)',
+        lift: '0 18px 40px -24px rgba(17, 17, 17, 0.22)',
       },
       borderRadius: {
-        sm: 'var(--radius-sm)',
-        md: 'var(--radius-md)',
-        lg: 'var(--radius-lg)',
+        sm: '0.5rem',
+        md: '0.75rem',
+        lg: '1rem',
+        xl: '1.25rem',
+        '2xl': '1.75rem',
+        '3xl': '2.25rem',
       },
       transitionDuration: {
         fast: '150ms',

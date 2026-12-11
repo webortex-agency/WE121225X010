@@ -2,9 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import RoleBasedNavigation from '../../components/ui/RoleBasedNavigation';
-import QuickActionToolbar from '../../components/ui/QuickActionToolbar';
-import SearchInterface from '../../components/ui/SearchInterface';
-import StatusIndicatorPanel from '../../components/ui/StatusIndicatorPanel';
 import CollectionForm from './components/CollectionForm';
 import SubmissionHistory from './components/SubmissionHistory';
 import AssignedMoviesPanel from './components/AssignedMoviesPanel';
@@ -208,30 +205,20 @@ const ExhibitorPortal = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="exhibitor" />
-      <QuickActionToolbar userRole="exhibitor" />
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h1 className="text-3xl font-semibold text-foreground mb-2">Exhibitor Portal</h1>
-                <p className="text-muted-foreground">
-                  Manage your daily collections and track financial submissions
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="hidden lg:block w-80">
-                  <SearchInterface userRole="exhibitor" />
-                </div>
-                <Button variant="outline" onClick={() => navigate('/admin-dashboard')}>
-                  <Icon name="LayoutDashboard" size={16} className="mr-2" />
-                  Dashboard
-                </Button>
-              </div>
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="app-label">Exhibitor workspace</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Exhibitor portal</h1>
+              <p className="mt-2 text-sm text-[#7D7263]">Manage your daily collections and track financial submissions.</p>
             </div>
-            <StatusIndicatorPanel userRole="exhibitor" />
+            <Button variant="outline" onClick={() => navigate('/exhibitor/dashboard')}>
+              <Icon name="LayoutDashboard" size={16} />
+              Dashboard
+            </Button>
           </div>
 
           {apiError && (

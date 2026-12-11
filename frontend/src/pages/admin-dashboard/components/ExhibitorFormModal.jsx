@@ -404,10 +404,10 @@ const ExhibitorFormModal = ({ exhibitor, onClose }) => {
             </div>
 
             {!isEditing && (
-              <div className="bg-blue-50 border border-blue-200 rounded-md p-4">
+              <div className="rounded-2xl border border-[#DCD2FF] bg-[#F4F0FF] p-4">
                 <div className="flex items-start gap-2">
-                  <Icon name="Info" size={16} className="text-blue-600 mt-0.5" />
-                  <div className="text-sm text-blue-800">
+                  <Icon name="Info" size={16} className="mt-0.5 text-[#6D4EDB]" />
+                  <div className="text-sm text-[#4B3A8F]">
                     <p className="font-medium">Password Note:</p>
                     <p>Share these credentials with the exhibitor. They can change the password on first login.</p>
                   </div>

@@ -1,28 +1,36 @@
-const User = require('../models/User');
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const { validatePassword } = require('../utils/passwordPolicy');
+const { generateTempPassword } = require('../utils/credentials');
+const { writeAudit } = require('../utils/audit');
+
+const SAFE_USER_FIELDS = '-password_hash -mfa_secret -mfa_recovery_codes -sessions -otp_hash';
+const TENANT_ROLES = ['admin', 'manager', 'producer', 'exhibitor'];
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // @desc    Get all users (admin)
 // @route   GET /api/users
 // @access  Private (Admin)
 const getUsers = async (req, res) => {
   try {
-    const { role, status, page = 1, limit = 20 } = req.query;
+    const { role, status } = req.query;
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
     const query = {};
     if (role) query.role = role;
     if (status) query.status = status;
 
-    const skip = (Number(page) - 1) * Number(limit);
+    const skip = (page - 1) * limit;
     const total = await User.countDocuments(query);
     const users = await User.find(query)
-      .select('-password_hash')
+      .select(SAFE_USER_FIELDS)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(Number(limit));
+      .limit(limit);
 
-    res.json({ users, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    return res.json({ users, total, page, pages: Math.ceil(total / limit) });
+  } catch (_error) {
+    return res.status(500).json({ message: 'Could not load users' });
   }
 };
 
@@ -31,11 +39,11 @@ const getUsers = async (req, res) => {
 // @access  Private (Admin)
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select('-password_hash');
+    const user = await User.findById(req.params.id).select(SAFE_USER_FIELDS);
     if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    return res.json(user);
+  } catch (_error) {
+    return res.status(500).json({ message: 'Could not load user' });
   }
 };
 
@@ -48,32 +56,49 @@ const createUser = async (req, res) => {
   if (!name || !email || !role) {
     return res.status(400).json({ message: 'name, email and role are required' });
   }
-  if (role === 'founder') {
-    return res.status(403).json({ message: 'Founder accounts cannot be created from a tenant' });
+  if (!EMAIL_RE.test(String(email))) return res.status(400).json({ message: 'Enter a valid email address' });
+  if (!TENANT_ROLES.includes(role)) {
+    return res.status(403).json({ message: 'This role cannot be created from a tenant' });
   }
-  if (role !== 'exhibitor' && (!password || password.length < 8)) {
-    return res.status(400).json({ message: 'Password of at least 8 characters is required for this role' });
+  if ((role === 'manager' || role === 'producer') && !assigned_movie_id) {
+    return res.status(400).json({ message: 'A movie assignment is required for this role' });
+  }
+  if (role === 'exhibitor' && !exhibitor_id) {
+    return res.status(400).json({ message: 'An exhibitor profile is required for this role' });
+  }
+  if (role !== 'exhibitor' || password) {
+    const policy = validatePassword(password, { email });
+    if (!policy.valid) return res.status(400).json({ message: policy.message });
   }
 
   try {
-    const exists = await User.findOne({ email });
+    const exists = await User.findOne({ email: String(email).toLowerCase() });
     if (exists) return res.status(400).json({ message: 'User with this email already exists in this organisation' });
 
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(12);
     const password_hash = password ? await bcrypt.hash(password, salt) : undefined;
 
     const user = await User.create({
-      name,
-      email,
+      name: String(name).trim().slice(0, 120),
+      email: String(email).toLowerCase(),
       password_hash,
       role,
-      assigned_movie_id,
-      exhibitor_id,
+      assigned_movie_id: role === 'manager' || role === 'producer' ? assigned_movie_id : undefined,
+      exhibitor_id: role === 'exhibitor' ? exhibitor_id : undefined,
       organisation_id: req.user.organisation_id,
       created_by: req.user._id,
+      must_change_password: true,
     });
 
-    res.status(201).json({
+    await writeAudit({
+      req,
+      action: 'user.create',
+      entityType: 'User',
+      entityId: user._id,
+      after: { email: user.email, role: user.role, status: user.status },
+    });
+
+    return res.status(201).json({
       _id: user._id,
       name: user.name,
       email: user.email,
@@ -83,7 +108,8 @@ const createUser = async (req, res) => {
       createdAt: user.createdAt,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Could not create user' });
+    console.error('[users] create error:', error.message);
+    return res.status(500).json({ message: 'Could not create user' });
   }
 };
 
@@ -96,16 +122,55 @@ const updateUser = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const { name, email, role, assigned_movie_id, exhibitor_id, status } = req.body;
+    const isSelf = String(user._id) === String(req.user._id);
 
-    user.name = name || user.name;
-    user.email = email || user.email;
-    user.role = role || user.role;
-    user.assigned_movie_id = assigned_movie_id !== undefined ? assigned_movie_id : user.assigned_movie_id;
-    user.exhibitor_id = exhibitor_id !== undefined ? exhibitor_id : user.exhibitor_id;
-    user.status = status || user.status;
+    if (role && !TENANT_ROLES.includes(role)) {
+      return res.status(403).json({ message: 'This role cannot be assigned from a tenant' });
+    }
+    if (isSelf && role && role !== user.role) {
+      return res.status(400).json({ message: 'You cannot change your own role' });
+    }
+    if (isSelf && status && status !== 'active') {
+      return res.status(400).json({ message: 'You cannot deactivate your own account' });
+    }
+    if (email && !EMAIL_RE.test(String(email))) {
+      return res.status(400).json({ message: 'Enter a valid email address' });
+    }
+    if (email && String(email).toLowerCase() !== user.email) {
+      const exists = await User.findOne({ email: String(email).toLowerCase(), _id: { $ne: user._id } });
+      if (exists) return res.status(400).json({ message: 'Email already in use by another account' });
+    }
+    if ((role || user.role) === 'manager' || (role || user.role) === 'producer') {
+      if (!(assigned_movie_id !== undefined ? assigned_movie_id : user.assigned_movie_id)) {
+        return res.status(400).json({ message: 'A movie assignment is required for this role' });
+      }
+    }
+
+    const before = { role: user.role, status: user.status, email: user.email };
+    if (name) user.name = String(name).trim().slice(0, 120);
+    if (email) user.email = String(email).toLowerCase();
+    if (role) user.role = role;
+    if (assigned_movie_id !== undefined) user.assigned_movie_id = assigned_movie_id;
+    if (exhibitor_id !== undefined) user.exhibitor_id = exhibitor_id;
+    if (status) user.status = status;
+
+    if (role && role !== before.role) user.token_version = (user.token_version || 0) + 1;
+    if (status === 'inactive') {
+      user.token_version = (user.token_version || 0) + 1;
+      user.sessions = [];
+    }
 
     const updated = await user.save();
-    res.json({
+    await writeAudit({
+      req,
+      action: 'user.update',
+      entityType: 'User',
+      entityId: updated._id,
+      before,
+      after: { role: updated.role, status: updated.status, email: updated.email },
+    });
+
+    return res.json({
       _id: updated._id,
       name: updated.name,
       email: updated.email,
@@ -114,7 +179,8 @@ const updateUser = async (req, res) => {
       assigned_movie_id: updated.assigned_movie_id,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('[users] update error:', error.message);
+    return res.status(500).json({ message: 'Could not update user' });
   }
 };
 
@@ -123,34 +189,63 @@ const updateUser = async (req, res) => {
 // @access  Private (Admin)
 const toggleUserStatus = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('+sessions');
     if (!user) return res.status(404).json({ message: 'User not found' });
+    if (String(user._id) === String(req.user._id)) {
+      return res.status(400).json({ message: 'You cannot change your own account status' });
+    }
 
     user.status = user.status === 'active' ? 'inactive' : 'active';
+    if (user.status === 'inactive') {
+      user.token_version = (user.token_version || 0) + 1;
+      user.sessions = [];
+    }
     await user.save();
+    await writeAudit({
+      req,
+      action: 'user.status',
+      entityType: 'User',
+      entityId: user._id,
+      after: { status: user.status },
+    });
 
-    res.json({ message: `User ${user.status === 'active' ? 'activated' : 'deactivated'}`, status: user.status });
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    return res.json({
+      message: `User ${user.status === 'active' ? 'activated' : 'deactivated'}`,
+      status: user.status,
+    });
+  } catch (_error) {
+    return res.status(500).json({ message: 'Could not update user status' });
   }
 };
 
-// @desc    Reset user password (admin generates temp password)
+// @desc    Reset user password (admin generates a strong temp password)
 // @route   PUT /api/users/:id/reset-password
 // @access  Private (Admin)
 const resetPassword = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    const user = await User.findById(req.params.id).select('+sessions');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    const tempPassword = Math.random().toString(36).slice(-10);
-    const salt = await bcrypt.genSalt(10);
+    const tempPassword = generateTempPassword();
+    const salt = await bcrypt.genSalt(12);
     user.password_hash = await bcrypt.hash(tempPassword, salt);
+    user.must_change_password = true;
+    user.token_version = (user.token_version || 0) + 1;
+    user.sessions = [];
+    user.failed_login_attempts = 0;
+    user.lock_until = null;
     await user.save();
 
-    res.json({ message: 'Password reset successfully', tempPassword });
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    await writeAudit({
+      req,
+      action: 'user.password_reset',
+      entityType: 'User',
+      entityId: user._id,
+    });
+
+    return res.json({ message: 'Password reset successfully', tempPassword });
+  } catch (_error) {
+    return res.status(500).json({ message: 'Could not reset password' });
   }
 };
 
@@ -159,10 +254,10 @@ const resetPassword = async (req, res) => {
 // @access  Private
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password_hash');
-    res.json(user);
-  } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    const user = await User.findById(req.user._id).select(SAFE_USER_FIELDS);
+    return res.json(user);
+  } catch (_error) {
+    return res.status(500).json({ message: 'Could not load profile' });
   }
 };
 
@@ -176,18 +271,26 @@ const updateMe = async (req, res) => {
 
     const { name, email, preferences } = req.body;
 
-    // Only allow updating safe fields — role/status changes still require admin
-    if (name) user.name = name;
+    if (name) user.name = String(name).trim().slice(0, 120);
     if (email) {
-      // Ensure email uniqueness
-      const exists = await User.findOne({ email, _id: { $ne: user._id } });
+      if (!EMAIL_RE.test(String(email))) {
+        return res.status(400).json({ message: 'Enter a valid email address' });
+      }
+      const exists = await User.findOne({ email: String(email).toLowerCase(), _id: { $ne: user._id } });
       if (exists) return res.status(400).json({ message: 'Email already in use by another account' });
-      user.email = email;
+      user.email = String(email).toLowerCase();
     }
-    if (preferences) user.preferences = { ...user.preferences, ...preferences };
+    if (preferences && typeof preferences === 'object') {
+      user.preferences = {
+        ...user.preferences,
+        language: String(preferences.language || user.preferences.language).slice(0, 10),
+        timezone: String(preferences.timezone || user.preferences.timezone).slice(0, 40),
+        notifications: Boolean(preferences.notifications),
+      };
+    }
 
     const updated = await user.save();
-    res.json({
+    return res.json({
       _id: updated._id,
       name: updated.name,
       email: updated.email,
@@ -195,8 +298,18 @@ const updateMe = async (req, res) => {
       preferences: updated.preferences,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    console.error('[users] profile update error:', error.message);
+    return res.status(500).json({ message: 'Could not update profile' });
   }
 };
 
-module.exports = { getUsers, getUserById, createUser, updateUser, updateMe, toggleUserStatus, resetPassword, getMe };
+module.exports = {
+  getUsers,
+  getUserById,
+  createUser,
+  updateUser,
+  updateMe,
+  toggleUserStatus,
+  resetPassword,
+  getMe,
+};

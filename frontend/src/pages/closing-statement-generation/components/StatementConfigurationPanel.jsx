@@ -127,7 +127,7 @@ const StatementConfigurationPanel = ({ onGenerate, isGenerating }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6">
+    <div className="app-card p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -170,7 +170,7 @@ const StatementConfigurationPanel = ({ onGenerate, isGenerating }) => {
           />
         </div>
 
-        <div className="bg-muted/50 rounded-lg p-4">
+        <div className="rounded-2xl bg-[#F7F3EB] p-4">
           <div className="flex items-center justify-between mb-3">
             <span className="text-sm font-medium text-foreground">Quick Date Ranges</span>
             <Icon name="Calendar" size={16} className="text-muted-foreground" />

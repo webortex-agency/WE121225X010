@@ -1,36 +1,118 @@
 /**
  * Central API utility — all fetch calls go through here.
- * Reads the auth token from localStorage automatically.
+ * Access tokens are short-lived; refresh tokens rotate and are stored alongside
+ * the session so a 401 can be recovered without dropping the user's work.
  */
 
 const RAW_BASE = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
 export const API_BASE = RAW_BASE || '/api';
 const BASE_URL = API_BASE;
 
-const getToken = () => {
+const readStoredAuth = () => {
   try {
-    const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
-    return userInfo?.token || null;
+    return JSON.parse(localStorage.getItem('userInfo') || 'null');
   } catch {
     return null;
   }
 };
 
-const headers = (extra = {}) => ({
+const getToken = () => readStoredAuth()?.token || null;
+const getRefreshToken = () => readStoredAuth()?.refresh_token || null;
+
+const storeAuth = (data) => {
+  const next = {
+    token: data.token,
+    refresh_token: data.refresh_token,
+    user: data.user,
+  };
+  if (!next.token || !next.user) return null;
+  localStorage.setItem('userInfo', JSON.stringify(next));
+  window.dispatchEvent(new CustomEvent('medms:auth-updated', { detail: next }));
+  return next;
+};
+
+export const clearStoredAuth = () => {
+  localStorage.removeItem('userInfo');
+  window.dispatchEvent(new Event('medms:auth-expired'));
+};
+
+let refreshPromise = null;
+
+const refreshAccessToken = async () => {
+  if (refreshPromise) return refreshPromise;
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    clearStoredAuth();
+    return null;
+  }
+
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.token) {
+        clearStoredAuth();
+        return null;
+      }
+      return storeAuth(data);
+    } catch {
+      clearStoredAuth();
+      return null;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
+};
+
+const headers = (extra = {}, token = getToken()) => ({
   'Content-Type': 'application/json',
-  ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+  ...(token ? { Authorization: `Bearer ${token}` } : {}),
   ...extra,
 });
 
-const request = async (method, path, body) => {
-  const opts = { method, headers: headers() };
-  if (body !== undefined) opts.body = JSON.stringify(body);
-  const res = await fetch(`${BASE_URL}${path}`, opts);
+const noRefreshPaths = ['/auth/login', '/auth/otp/', '/auth/mfa/verify', '/auth/refresh'];
+
+const request = async (method, path, body, options = {}) => {
+  const build = () => {
+    const opts = { method, headers: headers({}, options.token || getToken()) };
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    return fetch(`${BASE_URL}${path}`, opts);
+  };
+
+  let res = await build();
+  const canRefresh = !options.token && !noRefreshPaths.some((prefix) => path.startsWith(prefix));
+  if (res.status === 401 && canRefresh) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) res = await build();
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || 'Request failed');
   }
   return res.json();
+};
+
+export const authFetch = async (path, options = {}, retry = true) => {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers: {
+      ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
+      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  if (res.status === 401 && retry) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) return authFetch(path, options, false);
+  }
+  return res;
 };
 
 // ── Collections ──────────────────────────────────────────────────────────────
@@ -83,10 +165,7 @@ export const getStatementPDFUrl = (id) => `${BASE_URL}/statements/${id}/pdf`;
 
 // For triggering PDF download with auth
 export const downloadStatementPDF = async (id, filename = 'closing-statement.pdf') => {
-  const token = getToken();
-  const res = await fetch(`${BASE_URL}/statements/${id}/pdf`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const res = await authFetch(`/statements/${id}/pdf`);
   if (!res.ok) throw new Error('Failed to download PDF');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -111,10 +190,7 @@ export const getExportUrl = (type, params = {}) => {
 };
 
 export const downloadCSV = async (path, filename) => {
-  const token = getToken();
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  const res = await authFetch(path);
   if (!res.ok) throw new Error('Export failed');
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -162,6 +238,13 @@ export const deleteExhibitor = (id) => request('DELETE', `/exhibitors/${id}`);
 export const getAssignmentsByExhibitor = (exhibitor_id) =>
   request('GET', `/assignments/exhibitor/${exhibitor_id}`);
 
+export const getMyAssignments = () => request('GET', '/assignments/mine');
+
+export const getScheduleRange = (start_date, end_date) =>
+  request('GET', `/schedules?start_date=${encodeURIComponent(start_date)}&end_date=${encodeURIComponent(end_date)}`);
+
+export const saveScheduleWeek = (data) => request('PUT', '/schedules/week', data);
+
 export const removeAssignment = (assignment_id) =>
   request('DELETE', `/assignments/${assignment_id}`);
 
@@ -172,12 +255,10 @@ export const getMovies = () => request('GET', '/movies');
 export const createMovie = (data) => request('POST', '/movies', data);
 
 export const uploadPoster = async (movie_id, file) => {
-  const token = getToken();
   const formData = new FormData();
   formData.append('poster', file);
-  const res = await fetch(`${BASE_URL}/upload/movie/${movie_id}/poster`, {
+  const res = await authFetch(`/upload/movie/${movie_id}/poster`, {
     method: 'POST',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
   });
   if (!res.ok) {
@@ -268,6 +349,34 @@ export const getFounderProjection = (params = {}) => {
 // ── Account ──────────────────────────────────────────────────────────────────
 
 export const changePassword = (data) => request('PUT', '/auth/password', data);
+
+export const startMfaSetup = (setupToken) =>
+  request('POST', '/auth/mfa/setup', {}, { token: setupToken });
+
+export const enableMfa = (setupToken, code) =>
+  request('POST', '/auth/mfa/enable', { code }, { token: setupToken });
+
+export const verifyMfaChallenge = ({ challengeToken, code, recoveryCode }) =>
+  request('POST', '/auth/mfa/verify', {
+    challenge_token: challengeToken,
+    ...(recoveryCode ? { recovery_code: recoveryCode } : { code }),
+  });
+
+export const logoutSession = async () => {
+  const refreshToken = getRefreshToken();
+  try {
+    await request('POST', '/auth/logout', { refresh_token: refreshToken });
+  } catch {
+    // Logging out locally must always succeed.
+  }
+  clearStoredAuth();
+};
+
+export const logoutAllSessions = () => request('POST', '/auth/logout-all', {});
+
+export const getSessions = () => request('GET', '/auth/sessions');
+
+export const revokeSession = (id) => request('DELETE', `/auth/sessions/${id}`);
 
 // ── Billing ──────────────────────────────────────────────────────────────────
 

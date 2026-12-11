@@ -16,7 +16,7 @@ const formatCurrency = (amount) => {
   return `₹${Number(amount).toLocaleString('en-IN')}`;
 };
 
-const COLORS = ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+const COLORS = ['#FF4B3E', '#A78BFA', '#22AD6B', '#E9A93C', '#9275F6', '#FF8270'];
 
 // ── Sub-charts ────────────────────────────────────────────────────────────────
 
@@ -35,7 +35,7 @@ const RevenueTrendChart = ({ data }) => {
           <XAxis dataKey="date" tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }} />
           <YAxis tickFormatter={formatCurrency} tick={{ fontSize: 12, fill: 'var(--muted-foreground)' }} />
           <Tooltip formatter={(v) => [formatCurrency(v), 'Collections']} />
-          <Line type="monotone" dataKey="amount" stroke="#0ea5e9" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+          <Line type="monotone" dataKey="amount" stroke="#FF4B3E" strokeWidth={2} dot={{ r: 3 }} activeDot={{ r: 5 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -54,7 +54,7 @@ const TopMoviesChart = ({ data }) => {
           <XAxis type="number" tickFormatter={formatCurrency} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
           <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={90} />
           <Tooltip formatter={(v) => [formatCurrency(v), 'Collections']} />
-          <Bar dataKey="amount" fill="#22c55e" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="amount" fill="#A78BFA" radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -73,7 +73,7 @@ const TopExhibitorsChart = ({ data }) => {
           <XAxis type="number" tickFormatter={formatCurrency} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
           <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={120} />
           <Tooltip formatter={(v) => [formatCurrency(v), 'Collections']} />
-          <Bar dataKey="amount" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="amount" fill="#22AD6B" radius={[0, 4, 4, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -224,7 +224,7 @@ const AnalyticsCharts = ({ chartData = {}, loading = false }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden">
+    <div className="app-card overflow-hidden">
       {/* Tabs */}
       <div className="border-b border-border overflow-x-auto">
         <div className="flex">

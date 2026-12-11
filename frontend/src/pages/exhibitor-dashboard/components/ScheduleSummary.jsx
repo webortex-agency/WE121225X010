@@ -47,13 +47,13 @@ const ScheduleSummary = () => {
   ];
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6 tour-schedule-summary w-full">
+    <div className="w-full rounded-[28px] border border-[#E6DFD3] bg-white p-6 shadow-card tour-schedule-summary">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary rounded-lg flex items-center justify-center">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#111111]">
           <Icon name="BarChart3" size={20} className="text-white" />
         </div>
         <div>
-          <h3 className="font-semibold text-foreground">Week Summary</h3>
+          <h3 className="font-semibold tracking-tight text-[#111111]">Week Summary</h3>
           <p className="text-sm text-muted-foreground">
             Week {selectedWeek.weekNumber}, {selectedWeek.year}
           </p>
@@ -62,14 +62,14 @@ const ScheduleSummary = () => {
 
       <div className="grid grid-cols-4 gap-4">
         {stats.map((stat, index) => (
-          <div key={index} className="bg-muted/30 rounded-lg p-3">
+          <div key={index} className="rounded-2xl bg-[#F7F3EB] p-3">
             <div className="flex items-center gap-2 mb-2">
-              <div className={`w-8 h-8 ${stat.bgColor} rounded-lg flex items-center justify-center`}>
+              <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${stat.bgColor}`}>
                 <Icon name={stat.icon} size={16} className={stat.color} />
               </div>
               <span className="text-sm font-medium text-foreground">{stat.label}</span>
             </div>
-            <div className="text-lg font-semibold text-foreground">{stat.value}</div>
+            <div className="text-lg font-semibold tracking-tight text-[#111111]">{stat.value}</div>
           </div>
         ))}
       </div>
@@ -93,7 +93,7 @@ const ScheduleSummary = () => {
       )}
 
       {/* Quick Stats */}
-      <div className="mt-4 pt-4 border-t border-border">
+      <div className="mt-4 border-t border-[#EFE8DD] pt-4">
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
             <div className="text-lg font-semibold text-foreground">{totalShows * 4}</div>

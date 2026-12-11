@@ -2,9 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import RoleBasedNavigation from '../../components/ui/RoleBasedNavigation';
-import QuickActionToolbar from '../../components/ui/QuickActionToolbar';
-import SearchInterface from '../../components/ui/SearchInterface';
-import StatusIndicatorPanel from '../../components/ui/StatusIndicatorPanel';
+import Button from '../../components/ui/Button';
 import MovieDetailsHeader from './components/MovieDetailsHeader';
 import CollectionsView from './components/CollectionsView';
 import PerformanceAnalytics from './components/PerformanceAnalytics';
@@ -195,24 +193,24 @@ const MovieManagerDashboard = () => {
 
   if (error && error.type === 'movie_not_assigned') {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F6F2EA] flex items-center justify-center p-4">
         <div className="max-w-md w-full">
-          <div className="bg-card border border-destructive/20 rounded-lg p-8 text-center">
+          <div className="rounded-[28px] border border-[#FFD1CC] bg-white p-8 text-center shadow-card">
             <div className="w-16 h-16 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
               <Icon name="AlertTriangle" size={32} className="text-destructive" />
             </div>
-            <h2 className="text-xl font-semibold text-foreground mb-2">Movie Not Assigned</h2>
+            <h2 className="mb-2 text-xl font-semibold tracking-tight text-[#111111]">Movie Not Assigned</h2>
             <p className="text-muted-foreground mb-6">{error.message}</p>
             <div className="space-y-3">
               <button
                 onClick={() => navigate(`/movie-manager-dashboard/${error.userMovie}`)}
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md font-medium transition-colors"
+                className="w-full rounded-full bg-[#111111] px-4 py-3 text-sm font-medium text-white transition-opacity hover:opacity-90"
               >
                 Go to Your Assigned Movie ({error.userMovie})
               </button>
               <button
                 onClick={() => navigate('/')}
-                className="w-full bg-muted text-muted-foreground hover:bg-muted/80 px-4 py-2 rounded-md font-medium transition-colors"
+                className="w-full rounded-full border border-[#E6DFD3] px-4 py-3 text-sm font-medium text-[#5F574B] transition-colors hover:bg-[#F5F0E7]"
               >
                 Back to Login
               </button>
@@ -225,7 +223,7 @@ const MovieManagerDashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[#F6F2EA] flex items-center justify-center">
         <div className="text-center">
           <Icon name="Loader2" size={48} className="animate-spin text-primary mx-auto mb-4" />
           <p className="text-muted-foreground">Loading dashboard...</p>
@@ -244,49 +242,37 @@ const MovieManagerDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole={userInfo?.user?.role || 'manager'} />
-      <QuickActionToolbar userRole={userInfo?.user?.role || 'manager'} />
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          <div className="mb-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-semibold text-foreground mb-2">Movie Manager Dashboard</h1>
-                <p className="text-muted-foreground">
-                  Live performance data for <strong>{movie_id}</strong>
-                  {dataLoading && <span className="ml-2 text-xs text-muted-foreground animate-pulse">Loading...</span>}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={fetchLiveData}
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground border border-border px-3 py-1.5 rounded-md"
-                >
-                  <Icon name="RefreshCw" size={14} />
-                  Refresh
-                </button>
-                <div className="w-full lg:w-80">
-                  <SearchInterface userRole="manager" />
-                </div>
-              </div>
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="app-label">Movie desk</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Movie dashboard</h1>
+              <p className="mt-2 text-sm text-[#7D7263]">
+                Live performance data for <strong className="text-[#111111]">{movie_id}</strong>
+                {dataLoading && <span className="ml-2 animate-pulse text-xs text-[#8A7F6F]">Loading…</span>}
+              </p>
             </div>
+            <Button variant="outline" onClick={fetchLiveData}>
+              <Icon name="RefreshCw" size={16} />
+              Refresh
+            </Button>
           </div>
 
-          <StatusIndicatorPanel userRole="manager" />
-
-          <div className="mt-6">
+          <div className="mb-5">
             <MovieDetailsHeader movieData={displayMovieData} />
           </div>
 
-          <div className="bg-card border border-border rounded-lg overflow-hidden">
+          <div className="app-card overflow-hidden">
             <div className="border-b border-border overflow-x-auto">
               <div className="flex">
                 {tabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+                    className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-5 py-4 text-sm font-medium transition-colors ${
                       activeTab === tab.id
                         ? 'border-primary text-primary bg-primary/5'
                         : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
@@ -345,7 +331,7 @@ const MovieManagerDashboard = () => {
             </div>
           </div>
 
-          <div className="mt-6 bg-card border border-border rounded-lg p-4">
+          <div className="mt-6 app-card p-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Icon name="Lock" size={16} />
               <span>You have read-only access to this movie's data. Contact admin for edit permissions.</span>

@@ -78,18 +78,18 @@ const LedgerPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="exhibitor" />
 
-      <div className="container mx-auto px-6 py-8 pt-20">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Icon name="BookOpen" size={24} className="text-primary" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAE4FF] text-[#6454D8]">
+              <Icon name="BookOpen" size={24} />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Financial Ledger</h1>
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#111111]">Financial Ledger</h1>
               <p className="text-muted-foreground">Track your collections, payments, and financial history</p>
             </div>
           </div>
@@ -102,9 +102,9 @@ const LedgerPage = () => {
               { label: 'Pending', value: pendingAmount, icon: 'Clock', color: 'text-yellow-600' },
               { label: 'This Month', value: thisMonth, icon: 'Calendar', color: 'text-accent-foreground' },
             ].map(({ label, value, icon, color }) => (
-              <div key={label} className="bg-card border border-border rounded-lg p-6">
+              <div key={label} className="app-card p-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#F5F0E7] flex items-center justify-center">
                     <Icon name={icon} size={24} className={color} />
                   </div>
                   <div>
@@ -120,7 +120,7 @@ const LedgerPage = () => {
         </div>
 
         {/* Filters */}
-        <div className="bg-card border border-border rounded-lg p-6 mb-8">
+        <div className="app-card p-6 mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4 flex-wrap">
               <h2 className="text-lg font-semibold text-foreground">Collection History</h2>
@@ -147,7 +147,7 @@ const LedgerPage = () => {
         </div>
 
         {/* Table */}
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="app-card overflow-hidden">
           {loading ? (
             <div className="flex justify-center py-16">
               <LoadingSpinner label="Loading ledger…" />

@@ -40,6 +40,7 @@ const MovieSchema = new mongoose.Schema({
   },
   budget: { type: Number, default: 0 },
   language: { type: String, default: 'Hindi' },
+  duration: { type: Number, min: 1, max: 600, default: 150 },
   poster_url: { type: String, default: null },
   is_demo: { type: Boolean, default: false },
 }, { timestamps: true });

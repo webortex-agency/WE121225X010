@@ -5,6 +5,12 @@ const { upload, uploadToR2, deleteFromR2 } = require('../utils/r2Upload');
 const Movie = require('../models/Movie');
 const path = require('path');
 
+const movieLookup = (id) => {
+  const lookup = [{ movie_id: String(id) }];
+  if (/^[a-f0-9]{24}$/i.test(String(id))) lookup.push({ _id: id });
+  return { $or: lookup };
+};
+
 // @desc    Upload or replace a movie poster
 // @route   POST /api/upload/movie/:movie_id/poster
 // @access  Private (Admin)
@@ -15,7 +21,7 @@ router.post('/movie/:movie_id/poster', protect, admin, upload.single('poster'), 
     }
 
     const { movie_id } = req.params;
-    const movie = await Movie.findOne({ movie_id });
+    const movie = await Movie.findOne(movieLookup(movie_id));
 
     if (!movie) {
       return res.status(404).json({ message: 'Movie not found' });
@@ -53,7 +59,7 @@ router.post('/movie/:movie_id/poster', protect, admin, upload.single('poster'), 
 router.delete('/movie/:movie_id/poster', protect, admin, async (req, res) => {
   try {
     const { movie_id } = req.params;
-    const movie = await Movie.findOne({ movie_id });
+    const movie = await Movie.findOne(movieLookup(movie_id));
 
     if (!movie) return res.status(404).json({ message: 'Movie not found' });
     if (!movie.poster_url) return res.status(400).json({ message: 'No poster to delete' });
@@ -71,3 +77,4 @@ router.delete('/movie/:movie_id/poster', protect, admin, async (req, res) => {
 });
 
 module.exports = router;
+

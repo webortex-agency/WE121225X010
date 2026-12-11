@@ -6,10 +6,10 @@ import { getUsers, createUser, updateUser, toggleUserStatus, resetUserPassword, 
 
 const ROLES = ['admin', 'manager', 'producer', 'exhibitor'];
 const ROLE_COLORS = {
-  admin: 'bg-purple-100 text-purple-800',
-  manager: 'bg-blue-100 text-blue-800',
-  producer: 'bg-indigo-100 text-indigo-800',
-  exhibitor: 'bg-green-100 text-green-800',
+  admin: 'bg-[#EAE4FF] text-[#6454D8]',
+  manager: 'bg-[#FFE1DB] text-[#C92A20]',
+  producer: 'bg-[#F8F3FF] text-[#8D63E4]',
+  exhibitor: 'bg-[#E6F7EE] text-[#157A4B]',
 };
 
 const UserManagement = () => {
@@ -115,130 +115,131 @@ const UserManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="admin" />
 
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          <div className="flex items-center justify-between mb-6">
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <button onClick={() => navigate('/admin-dashboard')} className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-2">
+              <button onClick={() => navigate('/admin-dashboard')} className="mb-3 flex items-center gap-1.5 text-xs font-medium text-[#8A7F6F] hover:text-[#111111]">
                 <Icon name="ArrowLeft" size={14} />
-                Back to Dashboard
+                Back to dashboard
               </button>
-              <h1 className="text-2xl font-bold text-foreground">User Management</h1>
-              <p className="text-muted-foreground">Create and manage admin, manager, producer, and exhibitor accounts</p>
+              <p className="app-label">Access</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Users</h1>
+              <p className="mt-2 text-sm text-[#7D7263]">Create and manage admin, manager, producer and exhibitor accounts.</p>
             </div>
             <button
               onClick={() => { setEditUser(null); setForm({ name: '', email: '', password: '', role: 'exhibitor', assigned_movie_id: '', exhibitor_id: '' }); setShowForm(true); }}
-              className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#111111] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#2A2621]"
             >
               <Icon name="UserPlus" size={16} />
-              Add User
+              Add user
             </button>
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md flex items-center gap-2">
-              <Icon name="AlertCircle" size={16} className="text-destructive" />
-              <p className="text-sm text-destructive">{error}</p>
-              <button onClick={() => setError('')} className="ml-auto"><Icon name="X" size={14} className="text-destructive" /></button>
+            <div className="mb-4 flex items-center gap-2 rounded-2xl border border-[#FFC4B8] bg-[#FFF1EE] p-3">
+              <Icon name="AlertCircle" size={16} className="text-[#F0382B]" />
+              <p className="text-sm text-[#A3231B]">{error}</p>
+              <button onClick={() => setError('')} className="ml-auto"><Icon name="X" size={14} className="text-[#A3231B]" /></button>
             </div>
           )}
 
           {success && (
-            <div className="mb-4 p-3 bg-success/10 border border-success/20 rounded-md flex items-center gap-2">
-              <Icon name="CheckCircle2" size={16} className="text-success" />
-              <p className="text-sm text-success">{success}</p>
-              <button onClick={() => setSuccess('')} className="ml-auto"><Icon name="X" size={14} className="text-success" /></button>
+            <div className="mb-4 flex items-center gap-2 rounded-2xl border border-[#C9EBD9] bg-[#E6F7EE] p-3">
+              <Icon name="CheckCircle2" size={16} className="text-[#1E9E63]" />
+              <p className="text-sm text-[#157A4B]">{success}</p>
+              <button onClick={() => setSuccess('')} className="ml-auto"><Icon name="X" size={14} className="text-[#157A4B]" /></button>
             </div>
           )}
 
           {newPassword && (
-            <div className="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-md">
-              <p className="text-sm font-semibold text-amber-900 mb-1">Password Reset Successfully</p>
-              <p className="text-xs text-amber-800">Temporary password: <code className="font-mono bg-amber-100 px-2 py-0.5 rounded">{newPassword.password}</code></p>
-              <p className="text-xs text-amber-700 mt-1">Share this with the user immediately. It cannot be shown again.</p>
-              <button onClick={() => setNewPassword(null)} className="text-xs text-amber-600 mt-2 underline">Dismiss</button>
+            <div className="mb-4 rounded-[24px] border border-[#F2C97F] bg-[#FDF0DC] p-4">
+              <p className="text-sm font-semibold text-[#855316]">Password reset successfully</p>
+              <p className="mt-1 text-xs text-[#A96A18]">
+                Temporary password: <code className="rounded bg-white/70 px-2 py-0.5 font-mono">{newPassword.password}</code>
+              </p>
+              <p className="mt-1 text-xs text-[#A96A18]">Share this with the user immediately. It cannot be shown again.</p>
+              <button onClick={() => setNewPassword(null)} className="mt-2 text-xs font-medium text-[#A96A18] underline">Dismiss</button>
             </div>
           )}
 
-          {/* Filters */}
-          <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="text-sm border border-border px-3 py-1.5 rounded-md bg-background">
-              <option value="">All Roles</option>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <select value={filterRole} onChange={(e) => setFilterRole(e.target.value)} className="h-10 rounded-full border border-[#E2D9CB] bg-white px-4 text-sm text-[#111111]">
+              <option value="">All roles</option>
               {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
             </select>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="text-sm border border-border px-3 py-1.5 rounded-md bg-background">
-              <option value="">All Statuses</option>
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="h-10 rounded-full border border-[#E2D9CB] bg-white px-4 text-sm text-[#111111]">
+              <option value="">All statuses</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
-            <span className="text-sm text-muted-foreground">{users.length} users</span>
+            <span className="app-pill h-10 text-xs">{users.length} users</span>
           </div>
 
-          {/* Users Table */}
-          <div className="bg-card border border-border rounded-lg overflow-hidden">
+          <div className="app-card overflow-hidden">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Icon name="Loader2" size={24} className="animate-spin text-muted-foreground" />
+                <Icon name="Loader2" size={24} className="animate-spin text-[#8A7F6F]" />
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-muted/50 border-b border-border">
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground">Name</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground">Email</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground">Role</th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-foreground">Assignment</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-foreground">Status</th>
-                      <th className="px-4 py-3 text-center text-xs font-semibold text-foreground">Actions</th>
+                  <thead className="app-thead">
+                    <tr>
+                      <th className="px-4 py-3 text-left font-semibold">Name</th>
+                      <th className="px-4 py-3 text-left font-semibold">Email</th>
+                      <th className="px-4 py-3 text-left font-semibold">Role</th>
+                      <th className="px-4 py-3 text-left font-semibold">Assignment</th>
+                      <th className="px-4 py-3 text-center font-semibold">Status</th>
+                      <th className="px-4 py-3 text-center font-semibold">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-[#F0EAE0]">
                     {users.length === 0 ? (
-                      <tr><td colSpan={6} className="text-center py-10 text-muted-foreground">No users found</td></tr>
+                      <tr><td colSpan={6} className="py-10 text-center text-[#8A7F6F]">No users found</td></tr>
                     ) : users.map((u) => (
-                      <tr key={u._id} className="hover:bg-muted/20">
-                        <td className="px-4 py-3 font-medium text-foreground">{u.name}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
+                      <tr key={u._id} className="transition-colors hover:bg-[#FBF8F2]">
+                        <td className="px-4 py-3 font-semibold text-[#111111]">{u.name}</td>
+                        <td className="px-4 py-3 text-[#6B6257]">{u.email}</td>
                         <td className="px-4 py-3">
-                          <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${ROLE_COLORS[u.role] || 'bg-gray-100 text-gray-700'}`}>
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${ROLE_COLORS[u.role] || 'bg-[#F5F0E7] text-[#5D5448]'}`}>
                             {u.role}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-xs text-muted-foreground font-mono">
+                        <td className="px-4 py-3 font-mono text-xs text-[#8A7F6F]">
                           {u.assigned_movie_id || u.exhibitor_id || '—'}
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`text-xs px-2 py-0.5 rounded-full ${u.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                          <span className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${u.status === 'active' ? 'bg-[#E6F7EE] text-[#157A4B]' : 'bg-[#F5F0E7] text-[#6B6257]'}`}>
                             {u.status}
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center justify-center gap-2">
-                            <button onClick={() => openEdit(u)} title="Edit" className="p-1.5 rounded hover:bg-muted">
-                              <Icon name="Edit" size={14} className="text-muted-foreground" />
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button onClick={() => openEdit(u)} title="Edit" className="flex h-8 w-8 items-center justify-center rounded-full text-[#8A7F6F] hover:bg-[#F5F0E7] hover:text-[#111111]">
+                              <Icon name="Edit" size={14} />
                             </button>
                             <button
                               onClick={() => handleToggle(u._id)}
                               disabled={actionLoading === u._id}
                               title={u.status === 'active' ? 'Deactivate' : 'Activate'}
-                              className="p-1.5 rounded hover:bg-muted disabled:opacity-50"
+                              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-[#F5F0E7] disabled:opacity-50"
                             >
                               {actionLoading === u._id
                                 ? <Icon name="Loader2" size={14} className="animate-spin" />
-                                : <Icon name={u.status === 'active' ? 'UserX' : 'UserCheck'} size={14} className={u.status === 'active' ? 'text-red-500' : 'text-green-500'} />
+                                : <Icon name={u.status === 'active' ? 'UserX' : 'UserCheck'} size={14} className={u.status === 'active' ? 'text-[#F0382B]' : 'text-[#1E9E63]'} />
                               }
                             </button>
                             <button
                               onClick={() => handleResetPassword(u._id)}
                               disabled={actionLoading === u._id + '_reset'}
-                              title="Reset Password"
-                              className="p-1.5 rounded hover:bg-muted disabled:opacity-50"
+                              title="Reset password"
+                              className="flex h-8 w-8 items-center justify-center rounded-full text-[#8A7F6F] hover:bg-[#F5F0E7] hover:text-[#111111] disabled:opacity-50"
                             >
-                              <Icon name="KeyRound" size={14} className="text-muted-foreground" />
+                              <Icon name="KeyRound" size={14} />
                             </button>
                           </div>
                         </td>
@@ -252,59 +253,63 @@ const UserManagement = () => {
         </div>
       </div>
 
-      {/* Create/Edit Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="bg-card border border-border rounded-lg p-6 w-full max-w-md mx-4 shadow-xl">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-foreground">{editUser ? 'Edit User' : 'Create New User'}</h3>
-              <button onClick={() => setShowForm(false)}><Icon name="X" size={20} className="text-muted-foreground" /></button>
+        <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-[#111111]/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-[32px] border border-[#E6DFD3] bg-white p-6 shadow-lift">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <p className="app-label">Account</p>
+                <h3 className="mt-1.5 text-xl font-bold text-[#111111]">{editUser ? 'Edit user' : 'Create user'}</h3>
+              </div>
+              <button onClick={() => setShowForm(false)} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2D9CB] text-[#6B6257] hover:border-[#111111] hover:text-[#111111]">
+                <Icon name="X" size={18} />
+              </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-sm font-medium text-foreground">Full Name *</label>
-                <input required value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background" />
+                <label className="app-label">Full name *</label>
+                <input required value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} className="app-input mt-1.5" />
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground">Email *</label>
-                <input required type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background" />
+                <label className="app-label">Email *</label>
+                <input required type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} className="app-input mt-1.5" />
               </div>
               {!editUser && (
                 <div>
-                  <label className="text-sm font-medium text-foreground">Password *</label>
-                  <input required type="password" value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background" />
+                  <label className="app-label">Password *</label>
+                  <input required type="password" value={form.password} onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))} className="app-input mt-1.5" />
                 </div>
               )}
               <div>
-                <label className="text-sm font-medium text-foreground">Role *</label>
-                <select required value={form.role} onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background">
+                <label className="app-label">Role *</label>
+                <select required value={form.role} onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))} className="app-input mt-1.5">
                   {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               </div>
               {(form.role === 'manager' || form.role === 'producer') && (
                 <div>
-                  <label className="text-sm font-medium text-foreground">Assigned Movie ID</label>
-                  <select value={form.assigned_movie_id} onChange={(e) => setForm((p) => ({ ...p, assigned_movie_id: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background">
-                    <option value="">— Select Movie —</option>
+                  <label className="app-label">Assigned movie</label>
+                  <select value={form.assigned_movie_id} onChange={(e) => setForm((p) => ({ ...p, assigned_movie_id: e.target.value }))} className="app-input mt-1.5">
+                    <option value="">— Select movie —</option>
                     {movies.map((m) => <option key={m.movie_id} value={m.movie_id}>{m.title} ({m.movie_id})</option>)}
                   </select>
                 </div>
               )}
               {form.role === 'exhibitor' && (
                 <div>
-                  <label className="text-sm font-medium text-foreground">Linked Exhibitor</label>
-                  <select value={form.exhibitor_id} onChange={(e) => setForm((p) => ({ ...p, exhibitor_id: e.target.value }))} className="w-full mt-1 px-3 py-2 border border-border rounded-md text-sm bg-background">
-                    <option value="">— Select Exhibitor —</option>
+                  <label className="app-label">Linked exhibitor</label>
+                  <select value={form.exhibitor_id} onChange={(e) => setForm((p) => ({ ...p, exhibitor_id: e.target.value }))} className="app-input mt-1.5">
+                    <option value="">— Select exhibitor —</option>
                     {exhibitors.map((ex) => <option key={ex._id} value={ex._id}>{ex.name} ({ex.exhibitor_id})</option>)}
                   </select>
                 </div>
               )}
-              <div className="flex gap-3 pt-2">
-                <button type="button" onClick={() => setShowForm(false)} className="flex-1 border border-border px-4 py-2 rounded-md text-sm hover:bg-muted">
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowForm(false)} className="h-11 flex-1 rounded-full border border-[#E2D9CB] bg-white text-sm font-semibold text-[#111111] hover:border-[#111111]">
                   Cancel
                 </button>
-                <button type="submit" disabled={actionLoading === 'form'} className="flex-1 bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 disabled:opacity-50">
-                  {actionLoading === 'form' ? 'Saving...' : editUser ? 'Save Changes' : 'Create User'}
+                <button type="submit" disabled={actionLoading === 'form'} className="h-11 flex-1 rounded-full bg-[#111111] text-sm font-semibold text-white hover:bg-[#2A2621] disabled:opacity-50">
+                  {actionLoading === 'form' ? 'Saving…' : editUser ? 'Save changes' : 'Create user'}
                 </button>
               </div>
             </form>

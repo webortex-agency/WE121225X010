@@ -155,7 +155,7 @@ const BatchProcessingPanel = ({ onBatchGenerate }) => {
   const totalCount = processingQueue?.length;
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6">
+    <div className="app-card p-6">
       <div className="flex items-center gap-3 mb-6">
         <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
           <Icon name="Layers" size={20} className="text-accent" />
@@ -205,7 +205,7 @@ const BatchProcessingPanel = ({ onBatchGenerate }) => {
         </div>
 
         {batchConfig?.movieIds?.length > 0 && batchConfig?.exhibitorIds?.length > 0 && (
-          <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+          <div className="p-3 rounded-2xl border border-[#FFD6D1] bg-[#FFF2F0]">
             <p className="text-sm text-foreground">
               <span className="font-semibold">
                 {batchConfig?.movieIds?.length * batchConfig?.exhibitorIds?.length} statements
@@ -258,7 +258,7 @@ const BatchProcessingPanel = ({ onBatchGenerate }) => {
             {processingQueue?.map((item, index) => (
               <div
                 key={item?.id}
-                className="p-3 bg-muted/30 rounded-lg border border-border"
+                className="p-3 rounded-2xl border border-[#E6DFD3] bg-[#F7F3EB]"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ const BatchProcessingPanel = ({ onBatchGenerate }) => {
           </div>
 
           {isProcessing && (
-            <div className="mt-4 p-3 bg-primary/5 border border-primary/20 rounded-lg">
+            <div className="mt-4 p-3 rounded-2xl border border-[#FFD6D1] bg-[#FFF2F0]">
               <div className="flex items-center gap-2">
                 <Icon name="Loader2" size={16} className="text-primary animate-spin" />
                 <p className="text-sm text-foreground">
@@ -298,7 +298,7 @@ const BatchProcessingPanel = ({ onBatchGenerate }) => {
           )}
 
           {!isProcessing && completedCount === totalCount && (
-            <div className="mt-4 p-3 bg-success/5 border border-success/20 rounded-lg">
+            <div className="mt-4 p-3 rounded-2xl border border-[#CDEBD9] bg-[#EDF9F2]">
               <div className="flex items-center gap-2">
                 <Icon name="CheckCircle2" size={16} className="text-success" />
                 <p className="text-sm text-foreground">

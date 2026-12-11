@@ -133,48 +133,59 @@ export const selectActiveExhibitors = createSelector(
 );
 export const selectExhibitorById = (state, exhibitorId) =>
   state.exhibitors.exhibitors.find(e => e._id === exhibitorId || e.id === exhibitorId);
-export const selectFilteredExhibitors = (state) => {
-  const { exhibitors, filter } = state.exhibitors;
-  let filtered = exhibitors;
+export const selectFilteredExhibitors = createSelector(
+  [(state) => state.exhibitors.exhibitors, (state) => state.exhibitors.filter],
+  (exhibitors, filter) => {
+    let filtered = exhibitors;
 
-  if (filter.status !== 'all') {
-    filtered = filtered.filter(e => e.status === filter.status);
+    if (filter.status !== 'all') {
+      filtered = filtered.filter(e => e.status === filter.status);
+    }
+
+    if (filter.location) {
+      filtered = filtered.filter(e =>
+        (e.theater_location || e.location || '').toLowerCase().includes(filter.location.toLowerCase())
+      );
+    }
+
+    if (filter.search) {
+      const searchLower = filter.search.toLowerCase();
+      filtered = filtered.filter(e =>
+        (e.name || e.exhibitorName || '').toLowerCase().includes(searchLower) ||
+        (e.theater_location || e.location || '').toLowerCase().includes(searchLower) ||
+        (e.email || '').toLowerCase().includes(searchLower)
+      );
+    }
+
+    const sorted = [...filtered];
+    switch (filter.sort) {
+      case 'name':
+      case 'name_asc':
+        sorted.sort((a, b) => (a.name || a.exhibitorName || '').localeCompare(b.name || b.exhibitorName || ''));
+        break;
+      case 'name_desc':
+        sorted.sort((a, b) => (b.name || b.exhibitorName || '').localeCompare(a.name || a.exhibitorName || ''));
+        break;
+      case 'collections':
+      case 'collections_desc':
+        sorted.sort((a, b) =>
+          (b.totalCollections || b.total_collections || 0) - (a.totalCollections || a.total_collections || 0)
+        );
+        break;
+      case 'location':
+        sorted.sort((a, b) =>
+          (a.theater_location || a.location || '').localeCompare(b.theater_location || b.location || '')
+        );
+        break;
+      case 'recent':
+      default:
+        sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        break;
+    }
+
+    return sorted;
   }
-
-  if (filter.location) {
-    filtered = filtered.filter(e =>
-      (e.theater_location || e.location || '').toLowerCase().includes(filter.location.toLowerCase())
-    );
-  }
-
-  if (filter.search) {
-    const searchLower = filter.search.toLowerCase();
-    filtered = filtered.filter(e =>
-      (e.name || e.exhibitorName || '').toLowerCase().includes(searchLower) ||
-      (e.theater_location || e.location || '').toLowerCase().includes(searchLower) ||
-      (e.email || '').toLowerCase().includes(searchLower)
-    );
-  }
-
-  const sorted = [...filtered];
-  switch (filter.sort) {
-    case 'name_asc':
-      sorted.sort((a, b) => (a.name || a.exhibitorName || '').localeCompare(b.name || b.exhibitorName || ''));
-      break;
-    case 'name_desc':
-      sorted.sort((a, b) => (b.name || b.exhibitorName || '').localeCompare(a.name || a.exhibitorName || ''));
-      break;
-    case 'collections_desc':
-      sorted.sort((a, b) => (b.totalCollections || 0) - (a.totalCollections || 0));
-      break;
-    case 'recent':
-    default:
-      sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-      break;
-  }
-
-  return sorted;
-};
+);
 export const selectExhibitorsLoading = (state) => state.exhibitors.loading;
 export const selectExhibitorsError = (state) => state.exhibitors.error;
 export const selectSelectedExhibitor = (state) => state.exhibitors.selectedExhibitor;

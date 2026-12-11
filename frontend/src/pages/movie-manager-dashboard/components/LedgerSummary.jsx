@@ -36,7 +36,7 @@ const LedgerSummary = ({ ledgerData }) => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Credits</span>
             <Icon name="ArrowDownCircle" size={16} className="text-success" />
@@ -45,7 +45,7 @@ const LedgerSummary = ({ ledgerData }) => {
           <div className="text-xs text-muted-foreground mt-1">{ledgerData?.summary?.creditCount} transactions</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Debits</span>
             <Icon name="ArrowUpCircle" size={16} className="text-error" />
@@ -54,7 +54,7 @@ const LedgerSummary = ({ ledgerData }) => {
           <div className="text-xs text-muted-foreground mt-1">{ledgerData?.summary?.debitCount} transactions</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Net Balance</span>
             <Icon name="Wallet" size={16} className="text-primary" />
@@ -63,7 +63,7 @@ const LedgerSummary = ({ ledgerData }) => {
           <div className="text-xs text-muted-foreground mt-1">Current balance</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Pending Settlements</span>
             <Icon name="Clock" size={16} className="text-warning" />
@@ -72,7 +72,7 @@ const LedgerSummary = ({ ledgerData }) => {
           <div className="text-xs text-muted-foreground mt-1">{ledgerData?.summary?.pendingCount} pending</div>
         </div>
       </div>
-      <div className="bg-card border border-border rounded-lg p-6">
+      <div className="app-card p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-foreground">Ledger Entries</h3>
           <div className="flex items-center gap-3">

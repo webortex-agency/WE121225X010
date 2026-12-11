@@ -8,13 +8,13 @@ import {
   selectSelectedWeek,
   setSelectedWeek,
   getCurrentWeek,
-  loadSchedule,
-  saveSchedule,
+  fetchWeekSchedule,
+  saveWeekSchedule,
   clearWeekSchedule,
   copyFromPreviousWeek,
   loadUserPreferences
 } from '../../store/exhibitorScheduleSlice';
-import { autoInitializeExhibitor } from '../../utils/initializeExhibitorData';
+import { fetchMyAssignments } from '../../store/exhibitorMoviesSlice';
 import RoleBasedNavigation from '../../components/ui/RoleBasedNavigation';
 import TermsAndConditionsModal from './components/TermsAndConditionsModal';
 import DashboardTour from './components/DashboardTour';
@@ -39,13 +39,11 @@ const ExhibitorDashboard = () => {
 
   // Initialize data and check onboarding status
   useEffect(() => {
-    // Initialize exhibitor data
-    autoInitializeExhibitor();
+    dispatch(fetchMyAssignments());
     
-    // Load user preferences and schedule
+    // Load user preferences
     dispatch(loadUserPreferences());
-    dispatch(loadSchedule());
-    
+
     // Set current week if not set
     const currentWeek = getCurrentWeek();
     dispatch(setSelectedWeek(currentWeek));
@@ -54,7 +52,13 @@ const ExhibitorDashboard = () => {
     if (!termsAccepted) {
       setShowTermsModal(true);
     }
-  }, [dispatch, termsAccepted]);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (selectedWeek.startDate && selectedWeek.endDate) {
+      dispatch(fetchWeekSchedule(selectedWeek));
+    }
+  }, [dispatch, selectedWeek.startDate, selectedWeek.endDate]);
 
   // Start tour after T&C acceptance
   useEffect(() => {
@@ -90,19 +94,30 @@ const ExhibitorDashboard = () => {
     setSelectedShow(null);
   };
 
-  const handleSaveSchedule = () => {
-    dispatch(saveSchedule());
-  };
-
-  const handleClearWeek = () => {
-    if (!selectedWeek.startDate) return;
-    if (window.confirm('Are you sure you want to clear all shows for this week? This action cannot be undone.')) {
-      dispatch(clearWeekSchedule({ startDate: selectedWeek.startDate, endDate: selectedWeek.endDate }));
-      dispatch(saveSchedule());
+  const persistWeek = async () => {
+    try {
+      await dispatch(saveWeekSchedule(selectedWeek)).unwrap();
+      return true;
+    } catch (error) {
+      window.alert(error || 'Could not save your schedule. Please try again.');
+      return false;
     }
   };
 
-  const handleCopyFromPreviousWeek = () => {
+  const handleSaveSchedule = async () => {
+    const saved = await persistWeek();
+    if (saved) window.alert('Schedule saved.');
+  };
+
+  const handleClearWeek = async () => {
+    if (!selectedWeek.startDate) return;
+    if (window.confirm('Are you sure you want to clear all shows for this week? This action cannot be undone.')) {
+      dispatch(clearWeekSchedule({ startDate: selectedWeek.startDate, endDate: selectedWeek.endDate }));
+      await persistWeek();
+    }
+  };
+
+  const handleCopyFromPreviousWeek = async () => {
     if (!selectedWeek.startDate) return;
     if (window.confirm('This will copy all shows from the previous week. Continue?')) {
       const currStart = new Date(selectedWeek.startDate);
@@ -116,7 +131,7 @@ const ExhibitorDashboard = () => {
         endDate: prevEnd.toISOString().split('T')[0],
       };
       dispatch(copyFromPreviousWeek({ currentWeek: selectedWeek, previousWeek }));
-      dispatch(saveSchedule());
+      await persistWeek();
     }
   };
 
@@ -134,24 +149,25 @@ const ExhibitorDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       {/* Navigation */}
       <RoleBasedNavigation userRole="exhibitor" />
 
       {/* Main Content */}
-      <div className="exhibitor-dashboard flex flex-col lg:flex-row min-h-[calc(100vh-80px)] my-10 pt-8"> {/* Changed to flex-col with more padding */}
+      <div className="exhibitor-dashboard flex flex-col lg:flex-row">
         {/* Left Sidebar - Movie List */}
         <MovieListSidebar />
 
         {/* Main Content Area */}
         <div className="flex-1 flex flex-col">
           {/* Header with Actions */}
-          <div className="bg-card border-b border-border p-4">
-            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+          <div className="border-b border-[#EDE7DC] bg-[#F6F2EA] px-4 py-4 sm:px-6">
+            <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
               <div className="tour-welcome">
-                <h1 className="text-xl lg:text-2xl font-bold text-foreground">Movie Scheduling Dashboard</h1>
-                <p className="text-sm lg:text-base text-muted-foreground">
-                  Drag movies from the sidebar to schedule shows for your cinema
+                <p className="app-label">Scheduling</p>
+                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#111111]">Movie scheduling</h1>
+                <p className="mt-1 text-sm text-[#8A7F6F]">
+                  Drag movies from the sidebar to schedule shows for your cinema.
                 </p>
               </div>
 
@@ -325,3 +341,5 @@ const ExhibitorDashboard = () => {
 };
 
 export default ExhibitorDashboard;
+
+

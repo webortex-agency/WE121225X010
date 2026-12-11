@@ -1,4 +1,60 @@
-import { createSlice, createSelector } from '@reduxjs/toolkit';
+import { createSlice, createSelector, createAsyncThunk } from '@reduxjs/toolkit';
+import { getScheduleRange, saveScheduleWeek } from '../utils/api';
+
+const datesInWeek = (week) => {
+  if (!week?.startDate || !week?.endDate) return [];
+  const dates = [];
+  const end = new Date(week.endDate);
+  for (let d = new Date(week.startDate); d <= end; d.setDate(d.getDate() + 1)) {
+    dates.push(d.toISOString().split('T')[0]);
+  }
+  return dates;
+};
+
+export const fetchWeekSchedule = createAsyncThunk(
+  'exhibitorSchedule/fetchWeek',
+  async (week, { rejectWithValue }) => {
+    try {
+      const response = await getScheduleRange(week.startDate, week.endDate);
+      return { week, entries: response?.data || [] };
+    } catch (err) {
+      return rejectWithValue(err.message || 'Could not load schedule');
+    }
+  }
+);
+
+export const saveWeekSchedule = createAsyncThunk(
+  'exhibitorSchedule/saveWeek',
+  async (week, { getState, rejectWithValue }) => {
+    try {
+      const schedule = getState().exhibitorSchedule.schedule;
+      const shows = [];
+      datesInWeek(week).forEach((date) => {
+        Object.values(schedule[date] || {}).forEach((show) => {
+          shows.push({
+            date,
+            show_number: show.showNumber,
+            movie_id: show.movieId,
+            show_time: show.showTime,
+            total_seats: show.totalSeats,
+            occupied_seats: show.occupiedSeats,
+            ticket_price: show.ticketPrice,
+            ac_charge: show.acCharge,
+            notes: show.notes,
+          });
+        });
+      });
+      const response = await saveScheduleWeek({
+        start_date: week.startDate,
+        end_date: week.endDate,
+        shows,
+      });
+      return response;
+    } catch (err) {
+      return rejectWithValue(err.message || 'Could not save schedule');
+    }
+  }
+);
 
 const initialState = {
   schedule: {}, // Date as key (YYYY-MM-DD), shows as nested object
@@ -225,6 +281,57 @@ const exhibitorScheduleSlice = createSlice({
     setError: (state, action) => {
       state.error = action.payload;
     }
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchWeekSchedule.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchWeekSchedule.fulfilled, (state, action) => {
+        state.loading = false;
+        const { week, entries } = action.payload;
+        datesInWeek(week).forEach((date) => {
+          delete state.schedule[date];
+        });
+        entries.forEach((entry) => {
+          if (!state.schedule[entry.date]) state.schedule[entry.date] = {};
+          state.schedule[entry.date][`show_${entry.show_number}`] = {
+            id: entry._id,
+            movieId: entry.movie_id,
+            movieTitle: entry.movie_title,
+            movieGenre: entry.movie_genre,
+            movieLanguage: entry.movie_language,
+            movieDuration: entry.movie_duration,
+            posterUrl: entry.poster_url,
+            showNumber: entry.show_number,
+            showTime: entry.show_time,
+            totalSeats: entry.total_seats,
+            occupiedSeats: entry.occupied_seats,
+            ticketPrice: entry.ticket_price,
+            grossCollection: entry.gross_collection,
+            acCharge: entry.ac_charge,
+            netCollection: entry.net_collection,
+            notes: entry.notes || '',
+            status: entry.status,
+          };
+        });
+      })
+      .addCase(fetchWeekSchedule.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Could not load schedule';
+      })
+      .addCase(saveWeekSchedule.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(saveWeekSchedule.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(saveWeekSchedule.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Could not save schedule';
+      });
   }
 });
 

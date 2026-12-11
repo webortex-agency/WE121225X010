@@ -7,7 +7,7 @@ const StatementPreviewPanel = ({ statementData, onExport, isExporting }) => {
 
   if (!statementData) {
     return (
-      <div className="bg-card border border-border rounded-lg p-12">
+      <div className="app-card p-12">
         <div className="flex flex-col items-center justify-center text-center">
           <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center mb-4">
             <Icon name="FileText" size={32} className="text-muted-foreground" />
@@ -50,7 +50,7 @@ const StatementPreviewPanel = ({ statementData, onExport, isExporting }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden">
+    <div className="app-card overflow-hidden">
       <div className="flex items-center justify-between p-4 border-b border-border bg-muted/30">
         <div className="flex items-center gap-3">
           <Icon name="Eye" size={20} className="text-primary" />

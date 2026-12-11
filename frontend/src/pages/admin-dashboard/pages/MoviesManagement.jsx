@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import RoleBasedNavigation from '../../../components/ui/RoleBasedNavigation';
-import QuickActionToolbar from '../../../components/ui/QuickActionToolbar';
 import SearchInterface from '../../../components/ui/SearchInterface';
-import StatusIndicatorPanel from '../../../components/ui/StatusIndicatorPanel';
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 import MovieCard from '../components/MovieCard';
@@ -16,6 +14,16 @@ import {
   setFilter,
   fetchMovies
 } from '../../../store/moviesSlice';
+
+const getMovieId = (movie) => movie?._id || movie?.movie_id || movie?.id;
+const getMovieGenres = (movie) =>
+  Array.isArray(movie?.genres) ? movie.genres : movie?.genre ? [movie.genre] : [];
+const getMoviePoster = (movie) => movie?.posterUrl || movie?.poster_url;
+const getMovieReleaseDate = (movie) => movie?.releaseDate || movie?.release_date;
+const getMovieStatus = (movie) => (movie?.status || 'active').toLowerCase();
+const getMovieBudget = (movie) => Number(movie?.budget) || 0;
+const getMovieExhibitorCount = (movie) =>
+  movie?.exhibitorCount ?? movie?.exhibitor_count ?? movie?.assignments?.length ?? 0;
 
 const MoviesManagement = () => {
   const navigate = useNavigate();
@@ -111,40 +119,30 @@ const MoviesManagement = () => {
       <RoleBasedNavigation userRole="admin" />
       {/* <QuickActionToolbar userRole="admin" /> */}
       
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          {/* Header */}
-          <div className="mb-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold text-foreground mb-2">Movies Management</h1>
-                <p className="text-muted-foreground">View, Edit, and Add Movies</p>
-              </div>
-              <Button
-                onClick={handleAddMovie}
-                iconName="Plus"
-                iconPosition="left"
-                className="bg-primary hover:bg-primary/80"
-              >
-                Add New Movie
-              </Button>
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="app-label">Catalogue</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Movies</h1>
+              <p className="mt-2 text-sm text-[#7D7263]">View, edit and add releases for your distributors.</p>
             </div>
-
-            <StatusIndicatorPanel userRole="admin" />
+            <Button onClick={handleAddMovie} iconName="Plus" iconPosition="left">
+              Add new movie
+            </Button>
           </div>
 
-          {/* Filters and Controls */}
-          <div className="bg-card border border-border rounded-lg p-6 mb-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between mb-4">
+          <div className="app-card mb-6 p-4 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-2">
                 {statusOptions.map((option) => (
                   <button
                     key={option.value}
                     onClick={() => handleStatusFilter(option.value)}
-                    className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                       filter.status === option.value
-                        ? 'bg-primary text-white'
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                        ? 'bg-[#111111] text-white'
+                        : 'bg-[#F5F0E7] text-[#6B6257] hover:bg-[#EFE9DE]'
                     }`}
                   >
                     {option.label}
@@ -152,38 +150,30 @@ const MoviesManagement = () => {
                 ))}
               </div>
 
-              <div className="flex items-center gap-4">
-                {/* View Mode Toggle */}
-                <div className="flex items-center gap-1 bg-muted rounded-md p-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1 rounded-full border border-[#E2D9CB] bg-white p-1">
                   <button
                     onClick={() => setViewMode('grid')}
-                    className={`p-2 rounded transition-colors ${
-                      viewMode === 'grid'
-                        ? 'bg-background text-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
+                    className={`rounded-full p-2 transition-colors ${
+                      viewMode === 'grid' ? 'bg-[#111111] text-white' : 'text-[#8A7F6F] hover:text-[#111111]'
                     }`}
+                    aria-label="Grid view"
                   >
                     <Icon name="Grid3X3" size={16} />
                   </button>
                   <button
                     onClick={() => setViewMode('list')}
-                    className={`p-2 rounded transition-colors ${
-                      viewMode === 'list'
-                        ? 'bg-background text-foreground shadow-sm'
-                        : 'text-muted-foreground hover:text-foreground'
+                    className={`rounded-full p-2 transition-colors ${
+                      viewMode === 'list' ? 'bg-[#111111] text-white' : 'text-[#8A7F6F] hover:text-[#111111]'
                     }`}
+                    aria-label="List view"
                   >
                     <Icon name="List" size={16} />
                   </button>
                 </div>
 
-                {/* Search */}
-                <div className="w-64">
-                  <SearchInterface 
-                    userRole="admin"
-                    placeholder="Search movies..."
-                    onSearch={handleSearch}
-                  />
+                <div className="w-full sm:w-72">
+                  <SearchInterface placeholder="Search movies…" onSearch={handleSearch} />
                 </div>
               </div>
             </div>
@@ -215,9 +205,9 @@ const MoviesManagement = () => {
           {/* Movies Display */}
           {viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
-              {paginatedMovies.map((movie) => (
+              {paginatedMovies.map((movie, index) => (
                 <MovieCard
-                  key={movie.id}
+                  key={getMovieId(movie) || index}
                   movie={movie}
                   onEdit={handleEditMovie}
                   onViewCollections={handleViewCollections}
@@ -240,13 +230,13 @@ const MoviesManagement = () => {
                   </thead>
                   <tbody>
                     {paginatedMovies.map((movie, index) => (
-                      <tr key={movie.id} className={index % 2 === 0 ? 'bg-background' : 'bg-muted/20'}>
+                      <tr key={getMovieId(movie) || index} className={index % 2 === 0 ? 'bg-background' : 'bg-muted/20'}>
                         <td className="p-4">
                           <div className="flex items-center gap-3">
                             <div className="w-12 h-16 bg-muted rounded flex items-center justify-center">
-                              {movie.posterUrl ? (
+                              {getMoviePoster(movie) ? (
                                 <img 
-                                  src={movie.posterUrl} 
+                                  src={getMoviePoster(movie)}
                                   alt={movie.title}
                                   className="w-full h-full object-cover rounded"
                                 />
@@ -255,48 +245,53 @@ const MoviesManagement = () => {
                               )}
                             </div>
                             <div>
-                              <p className="font-medium text-foreground">{movie.title}</p>
-                              <p className="text-sm text-muted-foreground">₹{(movie.budget / 10000000).toFixed(1)}Cr budget</p>
+                              <p className="font-medium text-foreground">{movie.title || 'Untitled movie'}</p>
+                              <p className="text-sm text-muted-foreground">₹{(getMovieBudget(movie) / 10000000).toFixed(1)}Cr budget</p>
                             </div>
                           </div>
                         </td>
                         <td className="p-4 text-muted-foreground">
-                          {new Date(movie.releaseDate).toLocaleDateString('en-IN', {
-                            day: '2-digit',
-                            month: 'short',
-                            year: 'numeric'
-                          })}
+                          {(() => {
+                            const date = new Date(getMovieReleaseDate(movie));
+                            return Number.isNaN(date.getTime())
+                              ? '—'
+                              : date.toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric'
+                                });
+                          })()}
                         </td>
                         <td className="p-4">
                           <div className="flex flex-wrap gap-1">
-                            {movie.genres.slice(0, 2).map((genre) => (
+                            {getMovieGenres(movie).slice(0, 2).map((genre) => (
                               <span
                                 key={genre}
-                                className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded"
+                                className="rounded-full bg-[#EEE7FB] px-2.5 py-1 text-[11px] font-medium text-[#6D4EDB]"
                               >
                                 {genre}
                               </span>
                             ))}
-                            {movie.genres.length > 2 && (
-                              <span className="px-2 py-1 text-xs bg-muted text-muted-foreground rounded">
-                                +{movie.genres.length - 2}
+                            {getMovieGenres(movie).length > 2 && (
+                              <span className="rounded-full bg-[#F1ECE2] px-2.5 py-1 text-[11px] font-medium text-[#7D7263]">
+                                +{getMovieGenres(movie).length - 2}
                               </span>
                             )}
                           </div>
                         </td>
                         <td className="p-4">
-                          <span className={`px-2 py-1 text-xs font-medium rounded ${
-                            movie.status === 'active' 
+                          <span className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                            getMovieStatus(movie) === 'active'
                               ? 'bg-green-100 text-green-800'
-                              : movie.status === 'upcoming'
+                              : getMovieStatus(movie) === 'upcoming'
                               ? 'bg-blue-100 text-blue-800'
                               : 'bg-gray-100 text-gray-800'
                           }`}>
-                            {movie.status.charAt(0).toUpperCase() + movie.status.slice(1)}
+                            {getMovieStatus(movie).charAt(0).toUpperCase() + getMovieStatus(movie).slice(1)}
                           </span>
                         </td>
                         <td className="p-4 text-muted-foreground">
-                          {movie.exhibitorCount}
+                          {getMovieExhibitorCount(movie)}
                         </td>
                         <td className="p-4">
                           <div className="flex items-center gap-2">
@@ -311,7 +306,7 @@ const MoviesManagement = () => {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleViewCollections(movie.id)}
+                              onClick={() => handleViewCollections(getMovieId(movie))}
                               iconName="BarChart3"
                             >
                               Collections
@@ -319,6 +314,7 @@ const MoviesManagement = () => {
                           </div>
                         </td>
                       </tr>
+
                     ))}
                   </tbody>
                 </table>

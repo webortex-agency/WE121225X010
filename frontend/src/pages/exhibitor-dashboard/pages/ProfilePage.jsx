@@ -117,18 +117,18 @@ const ProfilePage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="exhibitor" />
       
-      <div className="container mx-auto px-6 py-8 pt-20">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary rounded-lg flex items-center justify-center">
-              <Icon name="Settings" size={24} className="text-white" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DDF5E6] text-[#157A4B]">
+              <Icon name="Settings" size={24} />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Profile & Settings</h1>
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#111111]">Profile & Settings</h1>
               <p className="text-muted-foreground">Manage your account information and preferences</p>
             </div>
           </div>
@@ -137,7 +137,7 @@ const ProfilePage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar Navigation */}
           <div className="lg:col-span-1">
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="app-card p-4">
               <nav className="space-y-2">
                 {tabs.map((tab) => (
                   <button
@@ -159,7 +159,7 @@ const ProfilePage = () => {
             </div>
 
             {/* Quick Actions */}
-            <div className="mt-6 bg-card border border-border rounded-lg p-4">
+            <div className="mt-6 app-card p-4">
               <h3 className="font-medium text-foreground mb-3">Quick Actions</h3>
               <div className="space-y-2">
                 <Button
@@ -187,7 +187,7 @@ const ProfilePage = () => {
 
           {/* Main Content */}
           <div className="lg:col-span-3">
-            <div className="bg-card border border-border rounded-lg">
+            <div className="app-card">
               {/* Tab Header */}
               <div className="p-6 border-b border-border">
                 <div className="flex items-center justify-between">
@@ -280,7 +280,7 @@ const ProfileTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.ownerName?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.ownerName}
           </div>
         )}
@@ -301,7 +301,7 @@ const ProfileTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.email?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.email}
           </div>
         )}
@@ -315,7 +315,7 @@ const ProfileTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.phone?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.phone}
           </div>
         )}
@@ -326,11 +326,11 @@ const ProfileTab = ({ profileData, isEditing, register, errors }) => (
         {isEditing ? (
           <textarea
             rows={3}
-            className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+            className="w-full w-full resize-none rounded-2xl border border-[#E6DFD3] bg-white px-4 py-3 text-sm text-[#111111] placeholder:text-[#A79C8B] focus:border-[#111111]/30 focus:outline-none focus:ring-2 focus:ring-[#111111]/10"
             {...register('address', { required: 'Address is required' })}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.address}
           </div>
         )}
@@ -353,7 +353,7 @@ const CinemaTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.cinemaName?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.cinemaName}
           </div>
         )}
@@ -367,7 +367,7 @@ const CinemaTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.licenseNumber?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.licenseNumber}
           </div>
         )}
@@ -383,7 +383,7 @@ const CinemaTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.totalScreens?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.totalScreens}
           </div>
         )}
@@ -399,7 +399,7 @@ const CinemaTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.totalSeats?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.totalSeats}
           </div>
         )}
@@ -416,7 +416,7 @@ const CinemaTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.establishedYear?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.establishedYear}
           </div>
         )}
@@ -436,7 +436,7 @@ const FinancialTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.gstNumber?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground font-mono">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground font-mono">
             {profileData.gstNumber}
           </div>
         )}
@@ -450,7 +450,7 @@ const FinancialTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.panNumber?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground font-mono">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground font-mono">
             {profileData.panNumber}
           </div>
         )}
@@ -464,7 +464,7 @@ const FinancialTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.bankAccount?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground font-mono">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground font-mono">
             {profileData.bankAccount}
           </div>
         )}
@@ -478,7 +478,7 @@ const FinancialTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.bankName?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground">
             {profileData.bankName}
           </div>
         )}
@@ -492,7 +492,7 @@ const FinancialTab = ({ profileData, isEditing, register, errors }) => (
             error={errors.ifscCode?.message}
           />
         ) : (
-          <div className="px-3 py-2 bg-muted/20 rounded-lg text-foreground font-mono">
+          <div className="px-3 py-2 rounded-xl bg-[#F7F3EB] text-foreground font-mono">
             {profileData.ifscCode}
           </div>
         )}

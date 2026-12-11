@@ -46,7 +46,7 @@ const MovieListSidebar = () => {
 
   if (loading) {
     return (
-      <div className="w-80 bg-card border-r border-border p-6">
+      <div className="w-full border-b border-[#EDE7DC] bg-[#FBF8F2] p-6 lg:w-80 lg:border-b-0 lg:border-r">
         <div className="animate-pulse space-y-4">
           <div className="h-4 bg-muted rounded w-3/4"></div>
           <div className="h-10 bg-muted rounded"></div>
@@ -61,15 +61,15 @@ const MovieListSidebar = () => {
   }
 
   return (
-    <div className="w-80 bg-card border-r border-border flex flex-col tour-movie-sidebar">
+    <div className="tour-movie-sidebar flex w-full flex-col border-b border-[#EDE7DC] bg-[#FBF8F2] lg:w-80 lg:border-b-0 lg:border-r">
       {/* Header */}
-      <div className="p-6 border-b border-border">
+      <div className="border-b border-[#EDE7DC] p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary rounded-lg flex items-center justify-center">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#111111]">
             <Icon name="Film" size={20} className="text-white" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-foreground">Assigned Movies</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-[#111111]">Assigned Movies</h2>
             <p className="text-sm text-muted-foreground">Drag to schedule shows</p>
           </div>
         </div>
@@ -82,7 +82,7 @@ const MovieListSidebar = () => {
             placeholder="Search movies..."
             value={searchFilter}
             onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-2 border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+            className="h-11 w-full rounded-full border border-[#E6DFD3] bg-white pl-10 pr-4 text-sm text-[#111111] placeholder:text-[#A79C8B] focus:border-[#111111]/30 focus:outline-none focus:ring-2 focus:ring-[#111111]/10"
           />
         </div>
       </div>
@@ -94,7 +94,7 @@ const MovieListSidebar = () => {
           <div className="p-4">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <h3 className="font-medium text-foreground">Active Movies ({activeMovies.length})</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Active Movies ({activeMovies.length})</h3>
             </div>
             <div className="space-y-2">
               {activeMovies.map((movie) => (
@@ -115,7 +115,7 @@ const MovieListSidebar = () => {
           <div className="p-4 border-t border-border">
             <div className="flex items-center gap-2 mb-3">
               <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-              <h3 className="font-medium text-foreground">Upcoming Movies ({upcomingMovies.length})</h3>
+              <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Upcoming Movies ({upcomingMovies.length})</h3>
             </div>
             <div className="space-y-2">
               {upcomingMovies.map((movie) => (
@@ -145,7 +145,7 @@ const MovieListSidebar = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="p-4 border-t border-border tour-quick-actions">
+      <div className="border-t border-[#EDE7DC] p-4 tour-quick-actions">
         <h3 className="font-medium text-foreground mb-3">Quick Actions</h3>
         <div className="space-y-2">
           <Button
@@ -174,6 +174,7 @@ const MovieListSidebar = () => {
 
 const MovieCard = ({ movie, onDragStart, onDragEnd, isDragging, disabled = false }) => {
   const formatDuration = (minutes) => {
+    if (!minutes) return '-';
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
     return `${hours}h ${mins}m`;
@@ -200,7 +201,7 @@ const MovieCard = ({ movie, onDragStart, onDragEnd, isDragging, disabled = false
       onDragStart={(e) => !disabled && onDragStart(e, movie)}
       onDragEnd={onDragEnd}
       className={`
-        p-3 border border-border rounded-lg bg-background transition-all duration-200
+        rounded-2xl border border-[#E6DFD3] bg-white p-3 transition-all duration-200
         ${!disabled ? 'cursor-grab hover:shadow-md hover:border-primary/30' : 'cursor-not-allowed opacity-60'}
         ${isDragging ? 'shadow-lg scale-105 border-primary/40' : ''}
         ${disabled ? 'bg-muted/50' : ''}
@@ -208,7 +209,7 @@ const MovieCard = ({ movie, onDragStart, onDragEnd, isDragging, disabled = false
     >
       <div className="flex items-start gap-3">
         {/* Movie Poster Placeholder */}
-        <div className="w-12 h-16 bg-muted rounded flex items-center justify-center flex-shrink-0">
+        <div className="flex h-16 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#F5F0E7]">
           {movie.posterUrl ? (
             <img 
               src={movie.posterUrl} 
@@ -263,3 +264,4 @@ const MovieCard = ({ movie, onDragStart, onDragEnd, isDragging, disabled = false
 };
 
 export default MovieListSidebar;
+

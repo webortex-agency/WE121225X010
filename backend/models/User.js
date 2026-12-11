@@ -40,14 +40,52 @@ const UserSchema = new mongoose.Schema({
     enum: ['active', 'inactive'],
     default: 'active',
   },
-  // MFA (admin / manager / producer)
+  // Mandatory authenticator-app MFA. The TOTP secret is encrypted at rest and
+  // excluded from all normal queries so it cannot leak through list endpoints.
   mfa_enabled: { type: Boolean, default: false },
-  mfa_secret: { type: String, default: null },
+  mfa_secret: { type: String, default: null, select: false },
+  mfa_enrolled_at: { type: Date, default: null },
+  mfa_last_step: { type: Number, default: 0 },
+  mfa_recovery_codes: {
+    type: [
+      {
+        hash: { type: String, required: true },
+        used_at: { type: Date, default: null },
+        created_at: { type: Date, default: Date.now },
+      },
+    ],
+    default: [],
+    select: false,
+  },
   // One-time codes for exhibitor login (hashed at rest)
   otp_hash: { type: String, default: null },
   otp_expires_at: { type: Date, default: null },
+  otp_requested_at: { type: Date, default: null },
   // Bumping this invalidates all existing JWTs for the user.
   token_version: { type: Number, default: 0 },
+  // Per-device refresh sessions. Refresh tokens rotate on every use and only a
+  // SHA-256 hash is stored, so a database leak cannot replay a session.
+  sessions: {
+    type: [
+      {
+        sid_hash: { type: String, required: true },
+        refresh_hash: { type: String, required: true },
+        created_at: { type: Date, default: Date.now },
+        last_used_at: { type: Date, default: Date.now },
+        expires_at: { type: Date, required: true },
+        ip: { type: String, default: null },
+        user_agent: { type: String, default: null },
+        revoked_at: { type: Date, default: null },
+      },
+    ],
+    default: [],
+    select: false,
+  },
+  failed_login_attempts: { type: Number, default: 0 },
+  lock_until: { type: Date, default: null },
+  last_failed_login_at: { type: Date, default: null },
+  last_login_ip: { type: String, default: null },
+  last_login_user_agent: { type: String, default: null },
   // Set for accounts created by founder onboarding; cleared after a password
   // change so the UI can force the first reset.
   must_change_password: { type: Boolean, default: false },
@@ -74,7 +112,11 @@ UserSchema.set('toJSON', {
   transform: (_doc, ret) => {
     delete ret.password_hash;
     delete ret.mfa_secret;
+    delete ret.mfa_recovery_codes;
     delete ret.otp_hash;
+    delete ret.sessions;
+    delete ret.failed_login_attempts;
+    delete ret.lock_until;
     return ret;
   },
 });

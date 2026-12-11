@@ -49,7 +49,7 @@ const ClosingStatements = ({ statementsData, movieId }) => {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {statementsData?.map((statement, index) => (
-          <div key={index} className="bg-card border border-border rounded-lg p-6 hover:shadow-md transition-shadow">
+          <div key={index} className="app-card p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
@@ -76,11 +76,11 @@ const ClosingStatements = ({ statementsData, movieId }) => {
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="bg-muted/50 rounded-lg p-3">
+              <div className="rounded-2xl bg-[#F7F3EB] p-3">
                 <div className="text-xs text-muted-foreground mb-1">Total Collections</div>
                 <div className="text-lg font-semibold text-foreground font-data">{formatCurrency(statement?.totalCollections)}</div>
               </div>
-              <div className="bg-muted/50 rounded-lg p-3">
+              <div className="rounded-2xl bg-[#F7F3EB] p-3">
                 <div className="text-xs text-muted-foreground mb-1">Net Payable</div>
                 <div className="text-lg font-semibold text-success font-data">{formatCurrency(statement?.netPayable)}</div>
               </div>
@@ -126,8 +126,8 @@ const ClosingStatements = ({ statementsData, movieId }) => {
       </div>
       {selectedStatement && (
         <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="bg-card border border-border rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
-            <div className="sticky top-0 bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+          <div className="app-card w-full max-w-4xl max-h-[90vh] overflow-y-auto m-4">
+            <div className="sticky top-0 border-b border-[#EFE8DD] bg-white px-6 py-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-foreground">{selectedStatement?.title}</h3>
               <button
                 onClick={handleCloseModal}
@@ -139,17 +139,17 @@ const ClosingStatements = ({ statementsData, movieId }) => {
 
             <div className="p-6 space-y-6">
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="rounded-2xl bg-[#F7F3EB] p-4">
                   <div className="text-sm text-muted-foreground mb-2">Statement Period</div>
                   <div className="text-base font-semibold text-foreground">{selectedStatement?.period}</div>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-4">
+                <div className="rounded-2xl bg-[#F7F3EB] p-4">
                   <div className="text-sm text-muted-foreground mb-2">Generated On</div>
                   <div className="text-base font-semibold text-foreground">{selectedStatement?.generatedDate}</div>
                 </div>
               </div>
 
-              <div className="bg-card border border-border rounded-lg overflow-hidden">
+              <div className="app-card overflow-hidden">
                 <div className="bg-muted/50 px-4 py-3 border-b border-border">
                   <h4 className="text-sm font-semibold text-foreground uppercase tracking-wide">Day-wise Summary</h4>
                 </div>
@@ -179,7 +179,7 @@ const ClosingStatements = ({ statementsData, movieId }) => {
                 </div>
               </div>
 
-              <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+              <div className="rounded-2xl border border-[#FFD6D1] bg-[#FFF2F0] p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <div className="text-sm text-muted-foreground mb-1">Total Gross Collection</div>

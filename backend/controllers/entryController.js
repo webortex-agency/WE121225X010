@@ -62,9 +62,16 @@ const validateEntryBody = (body) => {
 
   if (!movie_id) errors.push('movie is required');
   if (!SHOWS.includes(show)) errors.push('show must be morning, matinee, first or second');
-  if (!Number.isFinite(price) || price < 0) errors.push('ticket price must be zero or more');
-  if (!Number.isInteger(tickets) || tickets < 0) errors.push('tickets sold must be a whole number of zero or more');
+  if (!Number.isFinite(price) || price < 0 || price > 1000000) {
+    errors.push('ticket price must be between 0 and 1,000,000');
+  }
+  if (!Number.isInteger(tickets) || tickets < 0 || tickets > 10000000) {
+    errors.push('tickets sold must be a whole number between 0 and 10,000,000');
+  }
   if (!range) errors.push('a valid date is required');
+  if (range && range.start.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+    errors.push('show date cannot be in the future');
+  }
 
   return { errors, movie_id, show, price, tickets, range };
 };
@@ -251,8 +258,15 @@ const uploadSlipForEntry = async (req, res) => {
 const reviewEntries = async (req, res) => {
   try {
     const query = {};
+    if (req.user.role === 'manager') {
+      if (!req.user.assigned_movie_id) {
+        return res.status(403).json({ message: 'No movie is assigned to this account' });
+      }
+      query.movie_id = req.user.assigned_movie_id;
+    } else if (req.query.movie_id) {
+      query.movie_id = req.query.movie_id;
+    }
     if (req.query.status && req.query.status !== 'all') query.status = req.query.status;
-    if (req.query.movie_id) query.movie_id = req.query.movie_id;
     if (req.query.theatre_id) query.theatre_id = req.query.theatre_id;
     if (req.query.date) {
       const range = dayRange(req.query.date);
@@ -445,6 +459,12 @@ const downloadSlip = async (req, res) => {
   try {
     const entry = await ShowEntry.findOne({ _id: req.params.id });
     if (!entry || !entry.slip_photo_key) return res.status(404).json({ message: 'Slip not found' });
+    if (
+      req.user.role === 'manager' &&
+      (!req.user.assigned_movie_id || entry.movie_id !== req.user.assigned_movie_id)
+    ) {
+      return res.status(404).json({ message: 'Slip not found' });
+    }
     const buffer = await readSlip(entry.slip_photo_key);
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Content-Disposition', 'attachment; filename="slip"');

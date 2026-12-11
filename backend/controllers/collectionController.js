@@ -6,6 +6,33 @@ const MovieExhibitorAssignment = require('../models/MovieExhibitorAssignment');
 const User = require('../models/User');
 const { sendEmail, collectionApprovedEmail, collectionRejectedEmail, collectionSubmittedEmail } = require('./notificationController');
 
+const numberInRange = (value, { min = 0, max = 1e9, fallback = 0 } = {}) => {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, parsed));
+};
+
+const canReadCollection = (user, collection) => {
+  if (user.role === 'admin') return true;
+  if (user.role === 'exhibitor') {
+    return Boolean(user.exhibitor_id) && String(collection.exhibitor_id?._id || collection.exhibitor_id) === String(user.exhibitor_id);
+  }
+  if (user.role === 'manager' || user.role === 'producer') {
+    return Boolean(user.assigned_movie_id) && collection.movie_id === user.assigned_movie_id;
+  }
+  return false;
+};
+
+const serialiseCollection = (user, collection) => {
+  const data = collection.toObject ? collection.toObject() : { ...collection };
+  if (user.role === 'producer') {
+    delete data.theater_name;
+    delete data.exhibitor_id;
+    delete data.gst_number;
+  }
+  return data;
+};
+
 // Compute week info from a date
 const getWeekInfo = (date) => {
   const d = new Date(date);
@@ -39,6 +66,13 @@ const submitCollection = async (req, res) => {
     if (!movie_id || !date) {
       return res.status(400).json({ message: 'movie_id and date are required' });
     }
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ message: 'Enter a valid collection date' });
+    }
+    if (parsedDate.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+      return res.status(400).json({ message: 'Collection date cannot be in the future' });
+    }
 
     // Verify exhibitor exists
     const exhibitor = await Exhibitor.findById(req.user.exhibitor_id);
@@ -60,22 +94,22 @@ const submitCollection = async (req, res) => {
     const existing = await DailyCollection.findOne({
       movie_id,
       exhibitor_id: exhibitor._id,
-      date: new Date(date),
+      date: parsedDate,
       status: { $ne: 'rejected' },
     });
     if (existing) {
       return res.status(409).json({ message: 'A collection for this date and movie already exists' });
     }
 
-    const { day_name, week_start, week_end, week_number } = getWeekInfo(date);
+    const { day_name, week_start, week_end, week_number } = getWeekInfo(parsedDate);
 
     // Build shows with defaults
     const buildShow = (s) => ({
-      collection: Number(s?.collection) || 0,
-      occupancy: Number(s?.occupancy) || 0,
-      ticket_rate: Number(s?.ticket_rate) || 0,
-      ac_charge: Number(s?.ac_charge) || 0,
-      count: Number(s?.count) || 1,
+      collection: numberInRange(s?.collection),
+      occupancy: numberInRange(s?.occupancy, { max: 100000 }),
+      ticket_rate: numberInRange(s?.ticket_rate, { max: 100000 }),
+      ac_charge: numberInRange(s?.ac_charge, { max: 100000 }),
+      count: numberInRange(s?.count, { min: 1, max: 20, fallback: 1 }),
     });
 
     const builtShows = {
@@ -113,7 +147,7 @@ const submitCollection = async (req, res) => {
       exhibitor_id: exhibitor._id,
       theater_name: exhibitor.name,
       gst_number: exhibitor.gst_number || exhibitor.exhibitor_id || 'N/A',
-      date: new Date(date),
+      date: parsedDate,
       week_start,
       week_end,
       week_number,
@@ -124,9 +158,9 @@ const submitCollection = async (req, res) => {
         total_shows: totalShows,
       },
       net_collection,
-      notes,
-      weather,
-      issues,
+      notes: notes ? String(notes).slice(0, 2000) : undefined,
+      weather: weather ? String(weather).slice(0, 200) : undefined,
+      issues: issues ? String(issues).slice(0, 2000) : undefined,
       status: 'pending',
       submitted_by: req.user._id,
       can_edit_until,
@@ -141,7 +175,7 @@ const submitCollection = async (req, res) => {
         sendEmail({
           to: admin.email,
           subject: `New Collection Submitted — ${exhibitor.name}`,
-          html: collectionSubmittedEmail(exhibitor.name, movie_id, new Date(date).toLocaleDateString('en-IN'), net_collection),
+          html: collectionSubmittedEmail(exhibitor.name, movie_id, parsedDate.toLocaleDateString('en-IN'), net_collection),
         });
       }
     } catch (_) {} // non-blocking
@@ -231,15 +265,7 @@ const getCollectionsByMovie = async (req, res) => {
       .limit(Number(limit));
 
     // Producers see their movie's numbers only — never theatre identities.
-    const safe = req.user.role === 'producer'
-      ? collections.map((c) => {
-          const obj = c.toObject();
-          delete obj.theater_name;
-          delete obj.exhibitor_id;
-          obj.gst_number = undefined;
-          return obj;
-        })
-      : collections;
+    const safe = collections.map((collection) => serialiseCollection(req.user, collection));
 
     res.json({ collections: safe, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
   } catch (error) {
@@ -324,8 +350,10 @@ const getCollectionById = async (req, res) => {
       .populate('exhibitor_id', 'name theater_location email contact')
       .populate('submitted_by', 'name')
       .populate('approved_by', 'name');
-    if (!collection) return res.status(404).json({ message: 'Collection not found' });
-    res.json(collection);
+    if (!collection || !canReadCollection(req.user, collection)) {
+      return res.status(404).json({ message: 'Collection not found' });
+    }
+    res.json(serialiseCollection(req.user, collection));
   } catch (error) {
     res.status(500).json({ message: 'Server Error', error: error.message });
   }

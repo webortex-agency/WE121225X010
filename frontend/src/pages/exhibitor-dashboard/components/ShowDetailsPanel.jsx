@@ -111,13 +111,13 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
 
       {/* Panel */}
       <div className={`
-        fixed right-0 top-0 h-full w-96 bg-card border-l border-border shadow-2xl z-50
+        fixed right-0 top-0 z-50 h-full w-96 border-l border-[#E6DFD3] bg-white shadow-lift
         transform transition-transform duration-300 ease-in-out mt-16
         ${isOpen ? 'translate-x-0' : 'translate-x-full'}
       `}>
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-border">
+          <div className="flex items-center justify-between border-b border-[#EFE8DD] p-6">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Show Details</h2>
               <p className="text-sm text-muted-foreground mt-1">
@@ -126,7 +126,7 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
             </div>
             <button
               onClick={handleClose}
-              className="p-2 hover:bg-muted rounded-lg transition-colors"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6DFD3] transition-colors hover:bg-[#F5F0E7]"
             >
               <Icon name="X" size={20} className="text-muted-foreground" />
             </button>
@@ -136,9 +136,9 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
           <div className="flex-1 overflow-y-auto p-6">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
               {/* Movie Info */}
-              <div className="bg-muted/30 rounded-lg p-4">
+              <div className="rounded-2xl bg-[#F7F3EB] p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-16 bg-muted rounded flex items-center justify-center">
+                  <div className="flex h-16 w-12 items-center justify-center rounded-xl bg-[#F5F0E7]">
                     <Icon name="Film" size={16} className="text-muted-foreground" />
                   </div>
                   <div>
@@ -201,7 +201,7 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
 
                 {/* Occupancy Indicator */}
                 {totalSeats && occupiedSeats && (
-                  <div className="bg-muted/30 rounded-lg p-3">
+                  <div className="rounded-2xl bg-[#F7F3EB] p-3">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-foreground">Occupancy</span>
                       <span className="text-sm font-semibold text-foreground">
@@ -251,7 +251,7 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
 
               {/* Collection Summary */}
               {calculations.grossCollection > 0 && (
-                <div className="bg-gradient-to-r from-primary/5 to-blue-50 border border-primary/20 rounded-lg p-4">
+                <div className="rounded-2xl border border-[#FFD6D1] bg-[#FFF2F0] p-4">
                   <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
                     <Icon name="Calculator" size={16} className="text-primary" />
                     Collection Summary
@@ -291,7 +291,7 @@ const ShowDetailsPanel = ({ isOpen, onClose, showDetails }) => {
                   <textarea
                     rows={3}
                     placeholder="Add any additional notes about this show..."
-                    className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
+                    className="w-full resize-none rounded-2xl border border-[#E6DFD3] bg-white px-3 py-2.5 text-sm text-[#111111] placeholder:text-[#A79C8B] focus:border-[#111111]/30 focus:outline-none focus:ring-2 focus:ring-[#111111]/10"
                     {...register('notes')}
                   />
                 </div>

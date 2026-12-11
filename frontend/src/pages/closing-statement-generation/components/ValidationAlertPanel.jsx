@@ -43,7 +43,7 @@ const ValidationAlertPanel = ({ validationResults, onResolve }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6">
+    <div className="app-card p-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
@@ -202,7 +202,7 @@ const ValidationAlertPanel = ({ validationResults, onResolve }) => {
         )}
       </div>
       {criticalIssues?.length > 0 && (
-        <div className="mt-4 p-3 bg-error/5 border border-error/20 rounded-lg">
+        <div className="mt-4 p-3 rounded-2xl border border-[#FFD1CC] bg-[#FFF2F0]">
           <div className="flex items-start gap-2">
             <Icon name="AlertCircle" size={16} className="text-error mt-0.5" />
             <p className="text-sm text-foreground">

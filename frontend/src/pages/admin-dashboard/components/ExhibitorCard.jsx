@@ -5,14 +5,25 @@ import Icon from '../../../components/AppIcon';
 const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
   const [showMoreActions, setShowMoreActions] = useState(false);
 
-  const formatCurrency = (amount) => {
-    if (amount >= 10000000) {
-      return `₹${(amount / 10000000).toFixed(1)}Cr`;
-    } else if (amount >= 100000) {
-      return `₹${(amount / 100000).toFixed(1)}L`;
-    } else {
-      return `₹${amount.toLocaleString('en-IN')}`;
-    }
+  const id = exhibitor?._id || exhibitor?.exhibitor_id || exhibitor?.id;
+  const name = exhibitor?.name || exhibitor?.exhibitorName || 'Unnamed exhibitor';
+  const status = (exhibitor?.status || 'active').toLowerCase();
+  const location =
+    exhibitor?.theater_location || exhibitor?.location || exhibitor?.cinemaName || '—';
+  const contactPerson = exhibitor?.contactPerson || '—';
+  const email = exhibitor?.email || '—';
+  const phone = exhibitor?.phone || exhibitor?.contact || '—';
+  const activeMovies =
+    exhibitor?.activeMovies ?? exhibitor?.active_movies ?? exhibitor?.movies?.length ?? 0;
+  const totalCollections =
+    Number(exhibitor?.totalCollections ?? exhibitor?.total_collections) || 0;
+
+  const formatCurrency = (value) => {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return '—';
+    if (amount >= 10000000) return `₹${(amount / 10000000).toFixed(1)}Cr`;
+    if (amount >= 100000) return `₹${(amount / 100000).toFixed(1)}L`;
+    return `₹${amount.toLocaleString('en-IN')}`;
   };
 
   const getStatusColor = (status) => {
@@ -32,16 +43,16 @@ const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
     setShowMoreActions(false);
     switch (action) {
       case 'credentials':
-        console.log('View login credentials for:', exhibitor.exhibitorName);
+        console.log('View login credentials for:', name);
         break;
       case 'password':
-        console.log('Generate new password for:', exhibitor.exhibitorName);
+        console.log('Generate new password for:', name);
         break;
       case 'collections':
-        console.log('View collections history for:', exhibitor.exhibitorName);
+        console.log('View collections history for:', name);
         break;
       case 'toggle':
-        console.log('Toggle status for:', exhibitor.exhibitorName);
+        console.log('Toggle status for:', name);
         break;
       default:
         break;
@@ -49,44 +60,37 @@ const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+    <div className="overflow-hidden rounded-[28px] border border-[#E6DFD3] bg-white shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift">
       {/* Header */}
-      <div className="p-4 border-b border-border">
+      <div className="border-b border-[#EFE8DD] p-5">
         <div className="flex items-start justify-between mb-2">
-          <h3 className="text-lg font-semibold text-foreground line-clamp-1">
-            {exhibitor.exhibitorName}
+          <h3 className="line-clamp-1 text-lg font-semibold tracking-tight text-[#111111]">
+            {name}
           </h3>
-          <span className={`px-2 py-1 text-xs font-medium rounded border ${getStatusColor(exhibitor.status)}`}>
-            {exhibitor.status.charAt(0).toUpperCase() + exhibitor.status.slice(1)}
+          <span className={`rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${getStatusColor(status)}`}>
+            {status.charAt(0).toUpperCase() + status.slice(1)}
           </span>
         </div>
-        <p className="text-sm text-muted-foreground line-clamp-1">
-          {exhibitor.cinemaName}
-        </p>
+        <p className="text-sm text-muted-foreground line-clamp-1">{location}</p>
       </div>
 
       {/* Body */}
-      <div className="p-4 space-y-3">
-        {/* Location */}
-        <div className="flex items-center gap-2">
-          <Icon name="MapPin" size={14} className="text-muted-foreground flex-shrink-0" />
-          <span className="text-sm text-muted-foreground line-clamp-1">{exhibitor.location}</span>
-        </div>
-
-        {/* Contact Person */}
-        <div className="flex items-center gap-2">
-          <Icon name="User" size={14} className="text-muted-foreground flex-shrink-0" />
-          <span className="text-sm text-muted-foreground line-clamp-1">{exhibitor.contactPerson}</span>
-        </div>
+      <div className="space-y-3 p-5">
+        {exhibitor?.contactPerson && (
+          <div className="flex items-center gap-2">
+            <Icon name="User" size={14} className="text-muted-foreground flex-shrink-0" />
+            <span className="text-sm text-muted-foreground line-clamp-1">{contactPerson}</span>
+          </div>
+        )}
 
         {/* Email */}
         <div className="flex items-center gap-2">
           <Icon name="Mail" size={14} className="text-muted-foreground flex-shrink-0" />
           <a 
-            href={`mailto:${exhibitor.email}`}
+            href={`mailto:${email}`}
             className="text-sm text-primary hover:text-primary/80 line-clamp-1"
           >
-            {exhibitor.email}
+            {email}
           </a>
         </div>
 
@@ -94,38 +98,38 @@ const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
         <div className="flex items-center gap-2">
           <Icon name="Phone" size={14} className="text-muted-foreground flex-shrink-0" />
           <a 
-            href={`tel:${exhibitor.phone}`}
+            href={`tel:${phone}`}
             className="text-sm text-primary hover:text-primary/80"
           >
-            {exhibitor.phone}
+            {phone}
           </a>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 pt-3 border-t border-border">
+        <div className="grid grid-cols-2 gap-3 border-t border-[#EFE8DD] pt-3">
           <div>
-            <p className="text-xs text-muted-foreground">Active Movies</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Active Movies</p>
             <p className="text-sm font-medium text-foreground flex items-center gap-1">
               <Icon name="Film" size={12} />
-              {exhibitor.activeMovies}
+              {activeMovies}
             </p>
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Total Collections</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8A7F6F]">Total Collections</p>
             <p className="text-sm font-medium text-foreground">
-              {formatCurrency(exhibitor.totalCollections)}
+              {formatCurrency(totalCollections)}
             </p>
           </div>
         </div>
       </div>
 
       {/* Footer Actions */}
-      <div className="p-4 border-t border-border bg-muted/20">
+      <div className="border-t border-[#EFE8DD] bg-[#FBF8F2] p-4">
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onViewDetails(exhibitor.id)}
+            onClick={() => onViewDetails(id)}
             iconName="Eye"
             className="flex-1"
           >
@@ -162,7 +166,7 @@ const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
             />
             
             {showMoreActions && (
-              <div className="absolute right-0 top-full mt-1 w-48 bg-card border border-border rounded-md shadow-lg z-10">
+              <div className="absolute right-0 top-full z-10 mt-2 w-52 overflow-hidden rounded-2xl border border-[#E6DFD3] bg-white shadow-lift">
                 <div className="py-1">
                   <button
                     onClick={() => handleMoreActions('credentials')}
@@ -190,7 +194,7 @@ const ExhibitorCard = ({ exhibitor, onEdit, onDelete, onViewDetails }) => {
                     className="w-full px-3 py-2 text-left text-sm text-foreground hover:bg-muted flex items-center gap-2"
                   >
                     <Icon name="ToggleLeft" size={14} />
-                    {exhibitor.status === 'active' ? 'Suspend' : 'Activate'}
+                    {status === 'active' ? 'Suspend' : 'Activate'}
                   </button>
                 </div>
               </div>

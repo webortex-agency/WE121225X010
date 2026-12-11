@@ -150,27 +150,27 @@ const CollectionsPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#F6F2EA]">
       <RoleBasedNavigation userRole="exhibitor" />
       
-      <div className="container mx-auto px-6 py-8 pt-20">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary rounded-lg flex items-center justify-center">
-              <Icon name="FileText" size={24} className="text-white" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFE1DB] text-[#C92A20]">
+              <Icon name="FileText" size={24} />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">Collections Submission</h1>
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#111111]">Collections Submission</h1>
               <p className="text-muted-foreground">Submit and track your show collection reports</p>
             </div>
           </div>
 
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="app-card p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-yellow-100 rounded-2xl flex items-center justify-center">
                   <Icon name="Clock" size={20} className="text-yellow-600" />
                 </div>
                 <div>
@@ -180,9 +180,9 @@ const CollectionsPage = () => {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="app-card p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-green-100 rounded-2xl flex items-center justify-center">
                   <Icon name="CheckCircle" size={20} className="text-green-600" />
                 </div>
                 <div>
@@ -192,9 +192,9 @@ const CollectionsPage = () => {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="app-card p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-red-100 rounded-2xl flex items-center justify-center">
                   <Icon name="XCircle" size={20} className="text-red-600" />
                 </div>
                 <div>
@@ -204,9 +204,9 @@ const CollectionsPage = () => {
               </div>
             </div>
 
-            <div className="bg-card border border-border rounded-lg p-4">
+            <div className="app-card p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-blue-100 rounded-2xl flex items-center justify-center">
                   <Icon name="Upload" size={20} className="text-blue-600" />
                 </div>
                 <div>
@@ -220,7 +220,7 @@ const CollectionsPage = () => {
 
         {/* Bulk Submit Section */}
         {submittableShows.length > 0 && (
-          <div className="bg-card border border-border rounded-lg p-6 mb-8">
+          <div className="app-card p-6 mb-8">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-xl font-semibold text-foreground">Submit New Collections</h2>
@@ -251,7 +251,7 @@ const CollectionsPage = () => {
                 <div
                   key={show.id}
                   className={`
-                    border border-border rounded-lg p-4 cursor-pointer transition-all
+                    rounded-2xl border border-[#E6DFD3] bg-white p-4 cursor-pointer transition-all
                     ${selectedShows.includes(show.id) 
                       ? 'bg-primary/5 border-primary/30' 
                       : 'bg-background hover:bg-muted/20'
@@ -294,7 +294,7 @@ const CollectionsPage = () => {
         )}
 
         {/* Submissions History */}
-        <div className="bg-card border border-border rounded-lg">
+        <div className="app-card">
           <div className="p-6 border-b border-border">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-semibold text-foreground">Submission History</h2>
@@ -304,7 +304,7 @@ const CollectionsPage = () => {
                 <select
                   value={filter.status}
                   onChange={(e) => handleFilterChange({ status: e.target.value })}
-                  className="px-3 py-2 border border-border rounded-lg bg-background text-foreground"
+                  className="h-11 rounded-full border border-[#E6DFD3] bg-white px-4 text-sm text-[#111111]"
                 >
                   <option value="all">All Status</option>
                   <option value="pending">Pending</option>
@@ -361,7 +361,7 @@ const SubmissionCard = ({ submission }) => {
   };
 
   return (
-    <div className="border border-border rounded-lg p-4 hover:bg-muted/20 transition-colors">
+    <div className="rounded-2xl border border-[#E6DFD3] bg-white p-4 hover:bg-muted/20 transition-colors">
       <div className="flex items-center justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">

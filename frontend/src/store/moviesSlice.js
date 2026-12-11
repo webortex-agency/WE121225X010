@@ -133,30 +133,32 @@ export const selectActiveMovies = createSelector(
 );
 export const selectMovieById = (state, movieId) =>
   state.movies.movies.find(movie => movie._id === movieId || movie.id === movieId);
-export const selectFilteredMovies = (state) => {
-  const { movies, filter } = state.movies;
-  let filtered = movies;
+export const selectFilteredMovies = createSelector(
+  [(state) => state.movies.movies, (state) => state.movies.filter],
+  (movies, filter) => {
+    let filtered = movies;
 
-  if (filter.status !== 'all') {
-    filtered = filtered.filter(movie => movie.status === filter.status);
+    if (filter.status !== 'all') {
+      filtered = filtered.filter(movie => movie.status === filter.status);
+    }
+
+    if (filter.genre && filter.genre.length > 0) {
+      filtered = filtered.filter(movie =>
+        (movie.genres || [movie.genre]).some(g => filter.genre.includes(g))
+      );
+    }
+
+    if (filter.search) {
+      const searchLower = filter.search.toLowerCase();
+      filtered = filtered.filter(movie =>
+        (movie.title || '').toLowerCase().includes(searchLower) ||
+        (movie.genres || [movie.genre]).some(g => (g || '').toLowerCase().includes(searchLower))
+      );
+    }
+
+    return filtered;
   }
-
-  if (filter.genre && filter.genre.length > 0) {
-    filtered = filtered.filter(movie =>
-      (movie.genres || [movie.genre]).some(g => filter.genre.includes(g))
-    );
-  }
-
-  if (filter.search) {
-    const searchLower = filter.search.toLowerCase();
-    filtered = filtered.filter(movie =>
-      (movie.title || '').toLowerCase().includes(searchLower) ||
-      (movie.genres || [movie.genre]).some(g => (g || '').toLowerCase().includes(searchLower))
-    );
-  }
-
-  return filtered;
-};
+);
 export const selectMoviesLoading = (state) => state.movies.loading;
 export const selectMoviesError = (state) => state.movies.error;
 export const selectSelectedMovie = (state) => state.movies.selectedMovie;

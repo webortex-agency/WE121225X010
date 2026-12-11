@@ -111,12 +111,12 @@ const SchedulingGrid = ({ onShowClick }) => {
   };
 
   return (
-    <div className="flex-1 bg-background tour-schedule-grid">
+    <div className="flex-1 bg-[#F6F2EA] tour-schedule-grid">
       {/* Week Navigation */}
-      <div className="bg-card border-b border-border p-4 tour-week-navigation">
+      <div className="border-b border-[#EDE7DC] bg-[#F6F2EA] p-4 tour-week-navigation">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <h2 className="text-xl font-semibold text-foreground">Weekly Schedule</h2>
+            <h2 className="text-xl font-semibold tracking-tight text-[#111111]">Weekly Schedule</h2>
             <div className="text-sm text-muted-foreground">
               Week {selectedWeek.weekNumber}, {selectedWeek.year}
             </div>
@@ -162,11 +162,11 @@ const SchedulingGrid = ({ onShowClick }) => {
 
       {/* Schedule Grid - Days Vertical, Shows Horizontal */}
       <div className="p-4">
-        <div className="bg-card border border-border rounded-lg overflow-hidden">
+        <div className="overflow-hidden rounded-[28px] border border-[#E6DFD3] bg-white shadow-card">
           <div className="overflow-x-auto max-w-full">
           {/* Header Row - Show Times */}
-          <div className="grid grid-cols-[200px_repeat(6,1fr)] lg:grid-cols-[200px_repeat(6,1fr)] md:grid-cols-[180px_repeat(6,minmax(140px,1fr))] sm:grid-cols-[150px_repeat(6,minmax(120px,1fr))] bg-muted/30 overflow-x-auto">
-            <div className="p-3 border-r border-border font-medium text-foreground sticky left-0 bg-muted/30 z-10">
+          <div className="grid grid-cols-[200px_repeat(6,1fr)] lg:grid-cols-[200px_repeat(6,1fr)] md:grid-cols-[180px_repeat(6,minmax(140px,1fr))] sm:grid-cols-[150px_repeat(6,minmax(120px,1fr))] bg-[#F7F3EB] overflow-x-auto">
+            <div className="p-3 border-r border-border font-medium text-foreground sticky left-0 z-10 bg-[#F7F3EB]">
               <span className="hidden sm:inline">Day / Show</span>
               <span className="sm:hidden">Day</span>
             </div>
@@ -189,7 +189,7 @@ const SchedulingGrid = ({ onShowClick }) => {
             return (
               <div key={date.dateString} className="grid grid-cols-[200px_repeat(6,1fr)] lg:grid-cols-[200px_repeat(6,1fr)] md:grid-cols-[180px_repeat(6,minmax(140px,1fr))] sm:grid-cols-[150px_repeat(6,minmax(120px,1fr))] border-t border-border overflow-x-auto">
                 {/* Day Column */}
-                <div className="p-4 border-r border-border bg-muted/10 flex items-center justify-between sticky left-0 bg-muted/10 z-10">
+                <div className="p-4 sticky left-0 z-10 flex items-center justify-between border-r border-[#EFE8DD] bg-white">
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-foreground truncate">{date.dayName}</div>
                     <div className="text-sm text-muted-foreground">{date.dateDisplay}</div>
@@ -253,7 +253,7 @@ const SchedulingGrid = ({ onShowClick }) => {
         </div>
 
         {/* Drag & Drop Hint */}
-        <div className="mt-4 p-4 bg-muted/30 border border-border rounded-lg tour-drag-drop-hint">
+        <div className="mt-4 rounded-2xl border border-[#E6DFD3] bg-[#FBF8F2] p-4 tour-drag-drop-hint">
           <div className="flex items-center gap-3">
             <Icon name="MousePointer" size={20} className="text-primary" />
             <div>
@@ -285,7 +285,7 @@ const ScheduledShowCard = ({ showData, onRemove }) => {
     Math.round((showData.occupiedSeats / showData.totalSeats) * 100) : 0;
 
   return (
-    <div className="bg-white border border-border rounded p-2 shadow-sm hover:shadow-md transition-shadow">
+    <div className="rounded-xl border border-[#E6DFD3] bg-white p-2 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-start justify-between mb-2">
         <h4 className="font-medium text-foreground text-sm truncate flex-1">
           {showData.movieTitle}

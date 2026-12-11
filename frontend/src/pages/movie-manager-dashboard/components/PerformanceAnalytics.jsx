@@ -13,7 +13,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
     })?.format(value);
   };
 
-  const COLORS = ['#1E40AF', '#059669', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+  const COLORS = ['#FF4B3E', '#A78BFA', '#22AD6B', '#E9A93C', '#9275F6', '#FF8270'];
 
   const CustomTooltip = ({ active, payload, label }) => {
     if (active && payload && payload?.length) {
@@ -38,7 +38,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setChartType('daily')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               chartType === 'daily' ?'bg-primary text-primary-foreground' :'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
@@ -46,7 +46,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
           </button>
           <button
             onClick={() => setChartType('weekly')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               chartType === 'weekly' ?'bg-primary text-primary-foreground' :'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
@@ -54,7 +54,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
           </button>
           <button
             onClick={() => setChartType('theater')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               chartType === 'theater' ?'bg-primary text-primary-foreground' :'bg-muted text-foreground hover:bg-muted/80'
             }`}
           >
@@ -63,16 +63,16 @@ const PerformanceAnalytics = ({ analyticsData }) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button className="px-3 py-2 rounded-md border border-border hover:bg-muted transition-colors">
+          <button className="h-9 w-9 rounded-full border border-[#E6DFD3] transition-colors hover:bg-[#F5F0E7]">
             <Icon name="Download" size={16} />
           </button>
-          <button className="px-3 py-2 rounded-md border border-border hover:bg-muted transition-colors">
+          <button className="h-9 w-9 rounded-full border border-[#E6DFD3] transition-colors hover:bg-[#F5F0E7]">
             <Icon name="Share2" size={16} />
           </button>
         </div>
       </div>
       {chartType === 'daily' && (
-        <div className="bg-card border border-border rounded-lg p-6">
+        <div className="app-card p-6">
           <h3 className="text-lg font-semibold text-foreground mb-4">Daily Collection Trend</h3>
           <div className="w-full h-80" aria-label="Daily Collection Trend Line Chart">
             <ResponsiveContainer width="100%" height="100%">
@@ -82,15 +82,15 @@ const PerformanceAnalytics = ({ analyticsData }) => {
                 <YAxis stroke="var(--color-muted-foreground)" style={{ fontSize: '12px' }} tickFormatter={(value) => `₹${(value / 100000)?.toFixed(1)}L`} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '14px' }} />
-                <Line type="monotone" dataKey="collection" stroke="#1E40AF" strokeWidth={2} name="Collection" dot={{ fill: '#1E40AF', r: 4 }} />
-                <Line type="monotone" dataKey="occupancy" stroke="#059669" strokeWidth={2} name="Occupancy %" dot={{ fill: '#059669', r: 4 }} />
+                <Line type="monotone" dataKey="collection" stroke="#FF4B3E" strokeWidth={2} name="Collection" dot={{ fill: '#1E40AF', r: 4 }} />
+                <Line type="monotone" dataKey="occupancy" stroke="#A78BFA" strokeWidth={2} name="Occupancy %" dot={{ fill: '#059669', r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
       )}
       {chartType === 'weekly' && (
-        <div className="bg-card border border-border rounded-lg p-6">
+        <div className="app-card p-6">
           <h3 className="text-lg font-semibold text-foreground mb-4">Week-over-Week Analysis (Friday-Thursday)</h3>
           <div className="w-full h-80" aria-label="Weekly Collection Bar Chart">
             <ResponsiveContainer width="100%" height="100%">
@@ -100,8 +100,8 @@ const PerformanceAnalytics = ({ analyticsData }) => {
                 <YAxis stroke="var(--color-muted-foreground)" style={{ fontSize: '12px' }} tickFormatter={(value) => `₹${(value / 100000)?.toFixed(1)}L`} />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend wrapperStyle={{ fontSize: '14px' }} />
-                <Bar dataKey="collection" fill="#1E40AF" name="Collection" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="target" fill="#059669" name="Target" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="collection" fill="#FF4B3E" name="Collection" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="target" fill="#A78BFA" name="Target" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -109,7 +109,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
       )}
       {chartType === 'theater' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-card border border-border rounded-lg p-6">
+          <div className="app-card p-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">Theater-wise Collections</h3>
             <div className="w-full h-80" aria-label="Theater Collections Pie Chart">
               <ResponsiveContainer width="100%" height="100%">
@@ -121,7 +121,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
                     labelLine={false}
                     label={({ name, percent }) => `${name}: ${(percent * 100)?.toFixed(0)}%`}
                     outerRadius={100}
-                    fill="#8884d8"
+                    fill="#A78BFA"
                     dataKey="collection"
                   >
                     {analyticsData?.theaterComparison?.map((entry, index) => (
@@ -134,7 +134,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
             </div>
           </div>
 
-          <div className="bg-card border border-border rounded-lg p-6">
+          <div className="app-card p-6">
             <h3 className="text-lg font-semibold text-foreground mb-4">Top Performing Theaters</h3>
             <div className="space-y-4">
               {analyticsData?.theaterComparison?.sort((a, b) => b?.collection - a?.collection)?.slice(0, 5)?.map((theater, index) => (
@@ -162,7 +162,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
         </div>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Peak Day</span>
             <Icon name="Calendar" size={16} className="text-primary" />
@@ -171,7 +171,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
           <div className="text-xs text-muted-foreground mt-1">{formatCurrency(analyticsData?.insights?.peakDayCollection)}</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Avg Per Theater</span>
             <Icon name="Building2" size={16} className="text-accent" />
@@ -180,7 +180,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
           <div className="text-xs text-muted-foreground mt-1">Daily average</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Best Show</span>
             <Icon name="Clock" size={16} className="text-success" />
@@ -189,7 +189,7 @@ const PerformanceAnalytics = ({ analyticsData }) => {
           <div className="text-xs text-muted-foreground mt-1">{analyticsData?.insights?.bestShowOccupancy}% occupancy</div>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-4">
+        <div className="app-card p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Growth Rate</span>
             <Icon name="TrendingUp" size={16} className="text-warning" />

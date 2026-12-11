@@ -78,7 +78,11 @@ const sendCredentials = async ({ org, admin, password, isReset }) => {
 };
 
 const credentialsPayload = ({ org, admin, password, loginUrl, emailResult }) => {
-  const expose = process.env.DEMO_MODE === 'true' || !emailResult.sent;
+  // Never return a temporary password from the API in production. It is
+  // delivered by email only; an explicit non-production flag exists for local
+  // demo environments without SMTP.
+  const expose =
+    process.env.ALLOW_DEMO_CREDENTIALS === 'true' && process.env.NODE_ENV !== 'production';
   return {
     email: admin.email,
     organisation_slug: org.slug,
@@ -204,7 +208,7 @@ const onboardDistributor = async (req, res) => {
     });
 
     const tempPassword = generateTempPassword();
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(12);
     const admin = await User.create({
       name: adminName,
       email: adminEmail,
@@ -264,16 +268,19 @@ const resetAdminPassword = async (req, res) => {
     const org = await Organisation.findById(req.params.id);
     if (!org) return res.status(404).json({ message: 'Tenant not found' });
 
-    const admin = await User.findOne({ organisation_id: org._id, role: 'admin', status: 'active' }).sort({
-      createdAt: 1,
-    });
+    const admin = await User.findOne({ organisation_id: org._id, role: 'admin', status: 'active' })
+      .select('+sessions')
+      .sort({ createdAt: 1 });
     if (!admin) return res.status(404).json({ message: 'No active administrator for this tenant' });
 
     const tempPassword = generateTempPassword();
-    const salt = await bcrypt.genSalt(10);
+    const salt = await bcrypt.genSalt(12);
     admin.password_hash = await bcrypt.hash(tempPassword, salt);
     admin.must_change_password = true;
     admin.token_version = (admin.token_version || 0) + 1;
+    admin.sessions = [];
+    admin.failed_login_attempts = 0;
+    admin.lock_until = null;
     await admin.save();
 
     const { emailResult, loginUrl } = await sendCredentials({

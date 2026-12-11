@@ -4,6 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { changePassword } from '../../utils/api';
 import { setCredentials } from '../../store/authSlice';
 import roleHome from '../../utils/roleHome';
+import RoleBasedNavigation from '../../components/ui/RoleBasedNavigation';
+import Button from '../../components/ui/Button';
+import Icon from '../../components/AppIcon';
 
 const ChangePasswordPage = () => {
   const dispatch = useDispatch();
@@ -26,8 +29,8 @@ const ChangePasswordPage = () => {
     setError('');
     setMessage('');
 
-    if (form.new_password.length < 8) {
-      setError('New password must be at least 8 characters.');
+    if (form.new_password.length < 10) {
+      setError('New password must be at least 10 characters.');
       return;
     }
     if (form.new_password !== form.confirm_password) {
@@ -41,7 +44,13 @@ const ChangePasswordPage = () => {
         current_password: form.current_password,
         new_password: form.new_password,
       });
-      dispatch(setCredentials({ token: response.token, user: response.user }));
+      dispatch(
+        setCredentials({
+          token: response.token,
+          refresh_token: response.refresh_token,
+          user: response.user,
+        })
+      );
       setMessage('Password updated. Redirecting…');
       setForm({ current_password: '', new_password: '', confirm_password: '' });
       setTimeout(() => navigate(roleHome({ user: response.user })), 800);
@@ -55,79 +64,122 @@ const ChangePasswordPage = () => {
   const home = roleHome(userInfo);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+    <div className="min-h-screen bg-[#F6F2EA]">
+      <RoleBasedNavigation userRole={userInfo?.user?.role || 'admin'} />
+
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+        <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Account</p>
-            <h1 className="text-xl font-semibold text-slate-900">Change password</h1>
+            <p className="app-label">Account</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Change password</h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#7D7263]">
+              Choose a strong password you do not use anywhere else.
+            </p>
           </div>
-          <button onClick={() => navigate(home)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
+          <Button variant="outline" onClick={() => navigate(home)}>
+            <Icon name="ArrowLeft" size={16} />
             Back to dashboard
-          </button>
-        </div>
-      </header>
+          </Button>
+        </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-sm text-slate-600">
-            {userInfo?.user?.must_change_password
-              ? 'Your account was created with a temporary password. Choose a new password to continue.'
-              : 'Choose a new password. This signs out your other sessions.'}
-          </p>
+        <div className="mt-6 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
+          <div className="app-card p-5 sm:p-7">
+            <div className="flex items-start gap-3 rounded-[22px] border border-[#D8CCFF] bg-[#EEE8FF] px-4 py-3.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/80 text-[#6454D8]">
+                <Icon name={userInfo?.user?.must_change_password ? 'KeyRound' : 'ShieldCheck'} size={17} />
+              </span>
+              <p className="text-sm leading-relaxed text-[#5D4F9C]">
+                {userInfo?.user?.must_change_password
+                  ? 'Your account was created with a temporary password. Choose a new password to continue.'
+                  : 'Choose a new password. This signs out your other sessions.'}
+              </p>
+            </div>
 
-          {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-          {message && <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
+            {error && (
+              <p className="mt-4 rounded-2xl border border-[#FFC4B8] bg-[#FFF1EE] px-4 py-3 text-sm text-[#A3231B]">{error}</p>
+            )}
+            {message && (
+              <p className="mt-4 rounded-2xl border border-[#C9EBD9] bg-[#E6F7EE] px-4 py-3 text-sm text-[#157A4B]">{message}</p>
+            )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700">Current password</span>
-              <input
-                type="password"
-                name="current_password"
-                value={form.current_password}
-                onChange={handleChange}
-                autoComplete="current-password"
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                placeholder="Leave blank if you have never set a password"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700">New password</span>
-              <input
-                type="password"
-                name="new_password"
-                value={form.new_password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                required
-                minLength={8}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-              />
-              <span className="mt-1 block text-xs text-slate-500">At least 8 characters.</span>
-            </label>
-            <label className="block text-sm">
-              <span className="font-medium text-slate-700">Confirm new password</span>
-              <input
-                type="password"
-                name="confirm_password"
-                value={form.confirm_password}
-                onChange={handleChange}
-                autoComplete="new-password"
-                required
-                minLength={8}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-              />
-            </label>
+            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+              <label className="block">
+                <span className="app-label">Current password</span>
+                <input
+                  type="password"
+                  name="current_password"
+                  value={form.current_password}
+                  onChange={handleChange}
+                  autoComplete="current-password"
+                  className="app-input mt-1.5"
+                  placeholder="Leave blank if you have never set a password"
+                />
+              </label>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <label className="block">
+                  <span className="app-label">New password</span>
+                  <input
+                    type="password"
+                    name="new_password"
+                    value={form.new_password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                    minLength={10}
+                    className="app-input mt-1.5"
+                    placeholder="At least 10 characters"
+                  />
+                </label>
+                <label className="block">
+                  <span className="app-label">Confirm new password</span>
+                  <input
+                    type="password"
+                    name="confirm_password"
+                    value={form.confirm_password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                    minLength={10}
+                    className="app-input mt-1.5"
+                    placeholder="Repeat the new password"
+                  />
+                </label>
+              </div>
 
-            <button
-              type="submit"
-              disabled={busy}
-              className="w-full rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {busy ? 'Updating…' : 'Update password'}
-            </button>
-          </form>
+              <Button type="submit" size="lg" fullWidth loading={busy}>
+                <Icon name="Lock" size={17} />
+                {busy ? 'Updating…' : 'Update password'}
+              </Button>
+            </form>
+          </div>
+
+          <aside className="space-y-4">
+            <div className="rounded-[28px] border border-[#EBE4D8] bg-[#FBF8F2] p-5">
+              <p className="app-label">Password checklist</p>
+              <ul className="mt-4 space-y-3 text-sm text-[#5D5448]">
+                {[
+                  'At least 10 characters',
+                  'Upper, lower, number and symbol',
+                  'Avoid names or common words',
+                  'Keep it unique to MEDMS',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Icon name="Check" size={16} className="mt-0.5 text-[#1E9E63]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-[28px] border border-[#E6DFD3] bg-white p-5 shadow-card">
+              <span className="app-icon-tile bg-[#FFE1DB] text-[#C92A20]">
+                <Icon name="LogOut" size={18} />
+              </span>
+              <p className="mt-4 text-sm font-semibold text-[#111111]">Other sessions</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#8A7F6F]">
+                Updating your password signs out every other device. You will stay signed in here.
+              </p>
+            </div>
+          </aside>
         </div>
       </main>
     </div>
@@ -135,3 +187,4 @@ const ChangePasswordPage = () => {
 };
 
 export default ChangePasswordPage;
+

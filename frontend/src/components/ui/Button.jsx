@@ -5,27 +5,27 @@ import { cn } from "../../utils/cn";
 import Icon from '../AppIcon';
 
 const buttonVariants = cva(
-    "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex items-center justify-center whitespace-nowrap rounded-full text-sm font-semibold ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
     {
         variants: {
             variant: {
-                default: "bg-primary text-primary-foreground hover:bg-primary/90",
-                destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-                outline: "border border-input hover:bg-accent hover:text-accent-foreground",
-                secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-                ghost: "hover:bg-accent hover:text-accent-foreground",
-                link: "text-primary underline-offset-4 hover:underline",
-                success: "bg-success text-success-foreground hover:bg-success/90",
-                warning: "bg-warning text-warning-foreground hover:bg-warning/90",
-                danger: "bg-error text-error-foreground hover:bg-error/90",
+                default: "bg-[#111111] text-white hover:bg-[#2A2621] shadow-sm",
+                destructive: "bg-[#F0382B] text-white hover:bg-[#C92A20]",
+                outline: "border border-[#E2D9CB] bg-white text-[#111111] hover:border-[#111111] hover:bg-[#FBF8F2]",
+                secondary: "bg-[#F5F0E7] text-[#111111] hover:bg-[#EFE9DE]",
+                ghost: "text-[#5D5448] hover:bg-[#F5F0E7] hover:text-[#111111]",
+                link: "text-[#111111] underline-offset-4 hover:underline",
+                success: "bg-[#1E9E63] text-white hover:bg-[#157A4B]",
+                warning: "bg-[#E9A93C] text-[#111111] hover:bg-[#D08A22]",
+                danger: "bg-[#F0382B] text-white hover:bg-[#C92A20]",
             },
             size: {
-                default: "h-10 px-4 py-2",
-                sm: "h-9 rounded-md px-3",
-                lg: "h-11 rounded-md px-8",
+                default: "h-11 px-5 py-2",
+                sm: "h-9 rounded-full px-4 text-xs",
+                lg: "h-12 rounded-full px-7",
                 icon: "h-10 w-10",
-                xs: "h-8 rounded-md px-2 text-xs",
-                xl: "h-12 rounded-md px-10 text-base",
+                xs: "h-8 rounded-full px-3 text-xs",
+                xl: "h-[3.25rem] rounded-full px-9 text-base",
             },
         },
         defaultVariants: {

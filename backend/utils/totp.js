@@ -61,18 +61,33 @@ const totp = (secret, timestamp = Date.now(), period = 30, digits = 6) => {
   return hotp(base32Decode(secret), counter, digits);
 };
 
-const verifyTotp = (secret, token, window = 1, period = 30, digits = 6) => {
-  if (!token) return false;
+const verifyTotpStep = (secret, token, window = 1, period = 30, digits = 6) => {
+  if (!secret || !token) return null;
   const now = Date.now();
   for (let offset = -window; offset <= window; offset += 1) {
-    if (totp(secret, now + offset * period * 1000, period, digits) === String(token)) return true;
+    const timestamp = now + offset * period * 1000;
+    if (totp(secret, timestamp, period, digits) === String(token)) {
+      return Math.floor(timestamp / 1000 / period);
+    }
   }
-  return false;
+  return null;
 };
+
+const verifyTotp = (secret, token, window = 1, period = 30, digits = 6) =>
+  verifyTotpStep(secret, token, window, period, digits) !== null;
 
 const otpauthUri = ({ secret, label = 'MEDMS', issuer = 'MEDMS' }) => {
   const enc = encodeURIComponent;
   return `otpauth://totp/${enc(issuer)}:${enc(label)}?secret=${secret}&issuer=${enc(issuer)}&algorithm=SHA1&digits=6&period=30`;
 };
 
-module.exports = { base32Encode, base32Decode, generateSecret, hotp, totp, verifyTotp, otpauthUri };
+module.exports = {
+  base32Encode,
+  base32Decode,
+  generateSecret,
+  hotp,
+  totp,
+  verifyTotp,
+  verifyTotpStep,
+  otpauthUri,
+};

@@ -18,10 +18,10 @@ const MovieDetailsHeader = ({ movieData }) => {
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6 mb-6">
+    <div className="app-card p-6 mb-6">
       <div className="flex flex-col lg:flex-row gap-6">
         <div className="flex-shrink-0">
-          <div className="w-48 h-72 rounded-lg overflow-hidden bg-muted">
+          <div className="h-72 w-48 overflow-hidden rounded-2xl bg-[#F5F0E7]">
             <Image
               src={movieData?.posterImage}
               alt={movieData?.posterImageAlt}
@@ -34,7 +34,7 @@ const MovieDetailsHeader = ({ movieData }) => {
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
-                <span className="inline-flex items-center px-3 py-1 rounded-md bg-primary/10 text-primary text-sm font-medium font-data">
+                <span className="inline-flex items-center rounded-full bg-[#F1ECE2] px-3 py-1 font-mono text-xs font-medium text-[#5F574B]">
                   {movieData?.movieId}
                 </span>
                 <span className={`status-indicator ${movieData?.status === 'Running' ? 'success' : 'info'}`}>
@@ -42,7 +42,7 @@ const MovieDetailsHeader = ({ movieData }) => {
                   {movieData?.status}
                 </span>
               </div>
-              <h1 className="text-3xl font-semibold text-foreground mb-2">{movieData?.title}</h1>
+              <h1 className="mb-2 text-3xl font-semibold tracking-[-0.03em] text-[#111111]">{movieData?.title}</h1>
               <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1">
                   <Icon name="Calendar" size={16} />
@@ -61,7 +61,7 @@ const MovieDetailsHeader = ({ movieData }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-            <div className="bg-muted/50 rounded-lg p-4">
+            <div className="rounded-2xl bg-[#F7F3EB] p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Total Collections</span>
                 <Icon name="IndianRupee" size={16} className="text-primary" />
@@ -73,7 +73,7 @@ const MovieDetailsHeader = ({ movieData }) => {
               </div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4">
+            <div className="rounded-2xl bg-[#F7F3EB] p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Theater Count</span>
                 <Icon name="Building2" size={16} className="text-accent" />
@@ -82,7 +82,7 @@ const MovieDetailsHeader = ({ movieData }) => {
               <div className="text-xs text-muted-foreground mt-1">Across {movieData?.cityCount} cities</div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4">
+            <div className="rounded-2xl bg-[#F7F3EB] p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Avg Occupancy</span>
                 <Icon name="Users" size={16} className="text-success" />
@@ -94,7 +94,7 @@ const MovieDetailsHeader = ({ movieData }) => {
               </div>
             </div>
 
-            <div className="bg-muted/50 rounded-lg p-4">
+            <div className="rounded-2xl bg-[#F7F3EB] p-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">ROI Analysis</span>
                 <Icon name="TrendingUp" size={16} className="text-warning" />
@@ -105,15 +105,15 @@ const MovieDetailsHeader = ({ movieData }) => {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors">
+            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90">
               <Icon name="Download" size={16} />
               Export Report
             </button>
-            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-muted text-foreground text-sm font-medium hover:bg-muted/80 transition-colors">
+            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E6DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#5F574B] transition-colors hover:bg-[#F7F3EB]">
               <Icon name="FileText" size={16} />
               View Closing Statement
             </button>
-            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-muted text-foreground text-sm font-medium hover:bg-muted/80 transition-colors">
+            <button className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E6DFD3] bg-white px-5 py-2.5 text-sm font-medium text-[#5F574B] transition-colors hover:bg-[#F7F3EB]">
               <Icon name="BarChart3" size={16} />
               Detailed Analytics
             </button>

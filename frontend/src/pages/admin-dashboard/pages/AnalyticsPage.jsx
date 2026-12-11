@@ -70,54 +70,60 @@ const AnalyticsPage = () => {
     <div className="min-h-screen bg-background">
       <RoleBasedNavigation userRole="admin" />
 
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          <div className="mb-6">
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold text-foreground mb-2">Analytics & Performance Dashboard</h1>
-                <p className="text-muted-foreground">
-                  Live insights from real collection data
-                </p>
-              </div>
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="app-label">Reports</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Analytics & performance</h1>
+              <p className="mt-2 text-sm text-[#7D7263]">Live insights from real collection data.</p>
+            </div>
 
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-foreground">Period:</label>
-                  <select
-                    value={selectedPeriod}
-                    onChange={(e) => setSelectedPeriod(e.target.value)}
-                    className="px-3 py-2 text-sm border border-border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-                  >
-                    {periodOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <button
-                  onClick={() => fetchAnalytics(selectedPeriod)}
-                  className="flex items-center gap-1.5 text-sm border border-border px-3 py-2 rounded-md hover:bg-muted"
-                >
-                  <Icon name="RefreshCw" size={14} />
-                  Refresh
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="app-label sr-only" htmlFor="analytics-period">Period</label>
+              <select
+                id="analytics-period"
+                value={selectedPeriod}
+                onChange={(e) => setSelectedPeriod(e.target.value)}
+                className="h-10 rounded-full border border-[#E2D9CB] bg-white px-4 text-sm font-medium text-[#111111] focus:border-[#111111] focus:outline-none"
+              >
+                {periodOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+              <button
+                onClick={() => fetchAnalytics(selectedPeriod)}
+                className="app-pill h-10 hover:border-[#111111]"
+              >
+                <Icon name="RefreshCw" size={14} />
+                Refresh
+              </button>
+              <Button
+                variant="outline"
+                onClick={handleExportCSV}
+                disabled={exporting}
+                iconName={exporting ? 'Loader2' : 'Download'}
+                iconPosition="left"
+              >
+                {exporting ? 'Exporting…' : 'Export CSV'}
+              </Button>
             </div>
           </div>
 
-          {/* Live KPI summary strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
             {[
-              { label: 'Pending Approvals', value: metrics.pendingCount, icon: 'Clock', color: 'text-amber-500' },
-              { label: 'Total Submitted', value: metrics.totalCollections, icon: 'FileText', color: 'text-blue-500' },
-              { label: 'Approval Rate', value: `${metrics.approvalRate}%`, icon: 'CheckCircle', color: 'text-green-500' },
-              { label: 'Rejected', value: metrics.rejectedCount, icon: 'XCircle', color: 'text-red-500' },
+              { label: 'Pending approvals', value: metrics.pendingCount, icon: 'Clock', tone: 'bg-[#FDF0DC] text-[#A96A18]' },
+              { label: 'Total submitted', value: metrics.totalCollections, icon: 'FileText', tone: 'bg-[#EAE4FF] text-[#6454D8]' },
+              { label: 'Approval rate', value: `${metrics.approvalRate}%`, icon: 'CheckCircle', tone: 'bg-[#DDF5E6] text-[#157A4B]' },
+              { label: 'Rejected', value: metrics.rejectedCount, icon: 'XCircle', tone: 'bg-[#FFE1DB] text-[#C92A20]' },
             ].map((stat) => (
-              <div key={stat.label} className="bg-card border border-border rounded-lg p-4 flex items-center gap-3">
-                <Icon name={stat.icon} size={22} className={stat.color} />
+              <div key={stat.label} className="app-card flex items-center gap-3 p-4">
+                <span className={`app-icon-tile ${stat.tone}`}>
+                  <Icon name={stat.icon} size={18} />
+                </span>
                 <div>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <p className="text-xl font-bold text-foreground">{stat.value}</p>
+                  <p className="app-label">{stat.label}</p>
+                  <p className="text-xl font-bold text-[#111111]">{stat.value ?? 0}</p>
                 </div>
               </div>
             ))}
@@ -132,31 +138,17 @@ const AnalyticsPage = () => {
           </div>
 
           {/* Export section */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="app-card p-5 sm:p-6">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h3 className="text-lg font-semibold text-foreground mb-1">Export & Share</h3>
-                <p className="text-sm text-muted-foreground">Download live collection data for the selected period</p>
+                <p className="app-label">Share</p>
+                <h3 className="mt-1.5 text-lg font-bold text-[#111111]">Export & share</h3>
+                <p className="mt-1 text-sm text-[#8A7F6F]">Download live collection data for the selected period.</p>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  variant="outline"
-                  onClick={handleExportCSV}
-                  disabled={exporting}
-                  iconName={exporting ? 'Loader2' : 'Download'}
-                  iconPosition="left"
-                >
-                  {exporting ? 'Exporting...' : 'Download CSV'}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  onClick={() => window.print()}
-                  iconName="Printer"
-                  iconPosition="left"
-                >
-                  Print Report
+                <Button variant="outline" onClick={() => window.print()} iconName="Printer" iconPosition="left">
+                  Print report
                 </Button>
               </div>
             </div>

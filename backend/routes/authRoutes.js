@@ -5,27 +5,37 @@ const {
   loginUser,
   requestOtp,
   verifyOtpLogin,
+  verifyMfaLogin,
   refreshToken,
   changePassword,
   setupMfa,
   enableMfa,
+  listSessions,
+  revokeSession,
+  logout,
   logoutAll,
 } = require('../controllers/authController');
-const { protect, authorizeRole } = require('../middleware/authMiddleware');
+const { protect, protectSetup, authorizeRole } = require('../middleware/authMiddleware');
+const { requireJson } = require('../middleware/security');
 
-// Test route
-router.get('/test', (_req, res) => res.json({ message: 'Test route working' }));
+router.use(requireJson);
 
-// Public
+// Public first factor and session endpoints
 router.post('/login', loginUser);
 router.post('/otp/request', requestOtp);
 router.post('/otp/verify', verifyOtpLogin);
+router.post('/mfa/verify', verifyMfaLogin);
+router.post('/refresh', refreshToken);
+router.post('/logout', logout);
 
-// Authenticated
-router.post('/refresh', protect, refreshToken);
+// First-factor MFA enrolment (short-lived setup token only)
+router.post('/mfa/setup', protectSetup, setupMfa);
+router.post('/mfa/enable', protectSetup, enableMfa);
+
+// Authenticated session/account endpoints
 router.put('/password', protect, changePassword);
-router.post('/mfa/setup', protect, authorizeRole('admin', 'manager', 'producer'), setupMfa);
-router.post('/mfa/enable', protect, authorizeRole('admin', 'manager', 'producer'), enableMfa);
+router.get('/sessions', protect, listSessions);
+router.delete('/sessions/:id', protect, revokeSession);
 router.post('/logout-all', protect, logoutAll);
 
 // Admin / founder creates users

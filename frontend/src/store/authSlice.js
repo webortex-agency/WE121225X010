@@ -1,9 +1,16 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+const readStoredUser = () => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem('userInfo') || 'null');
+    return parsed?.token && parsed?.user ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 const initialState = {
-  userInfo: localStorage.getItem('userInfo')
-    ? JSON.parse(localStorage.getItem('userInfo'))
-    : null,
+  userInfo: readStoredUser(),
 };
 
 const authSlice = createSlice({
@@ -11,8 +18,24 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setCredentials(state, action) {
-      state.userInfo = action.payload;
-      localStorage.setItem('userInfo', JSON.stringify(action.payload));
+      const next = {
+        token: action.payload.token,
+        refresh_token: action.payload.refresh_token,
+        user: action.payload.user,
+      };
+      if (!next.token || !next.user) return;
+      state.userInfo = next;
+      localStorage.setItem('userInfo', JSON.stringify(next));
+    },
+    updateTokens(state, action) {
+      if (!state.userInfo) return;
+      state.userInfo = {
+        ...state.userInfo,
+        token: action.payload.token,
+        refresh_token: action.payload.refresh_token || state.userInfo.refresh_token,
+        user: action.payload.user || state.userInfo.user,
+      };
+      localStorage.setItem('userInfo', JSON.stringify(state.userInfo));
     },
     logout(state) {
       state.userInfo = null;
@@ -21,6 +44,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, updateTokens, logout } = authSlice.actions;
 
 export default authSlice.reducer;

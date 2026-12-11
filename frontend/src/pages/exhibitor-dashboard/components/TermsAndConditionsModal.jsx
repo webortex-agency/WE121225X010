@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { setTermsAndConditionsAccepted } from '../../../store/exhibitorScheduleSlice';
 import { logout } from '../../../store/authSlice';
+import { logoutSession } from '../../../utils/api';
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/AppIcon';
 
@@ -25,7 +26,8 @@ const TermsAndConditionsModal = ({ isOpen, onAccept, onDecline }) => {
     onAccept();
   };
 
-  const handleDecline = () => {
+  const handleDecline = async () => {
+    await logoutSession();
     dispatch(logout());
     onDecline();
   };
@@ -35,10 +37,10 @@ const TermsAndConditionsModal = ({ isOpen, onAccept, onDecline }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="bg-card border border-border rounded-lg shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A241B]/50 backdrop-blur-sm">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[28px] border border-[#E6DFD3] bg-white shadow-lift mx-4">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
+        <div className="flex items-center justify-between border-b border-[#EFE8DD] p-6">
           <div>
             <h2 className="text-2xl font-bold text-foreground">Terms and Conditions Agreement</h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -203,7 +205,7 @@ const TermsAndConditionsModal = ({ isOpen, onAccept, onDecline }) => {
           </section>
 
           {/* Final Notice */}
-          <div className="bg-muted/30 border border-border rounded-lg p-6 mt-8">
+          <div className="mt-8 rounded-2xl border border-[#E6DFD3] bg-[#FBF8F2] p-6">
             <div className="flex items-start gap-3">
               <Icon name="AlertTriangle" size={20} className="text-amber-500 mt-0.5" />
               <div>
@@ -220,7 +222,7 @@ const TermsAndConditionsModal = ({ isOpen, onAccept, onDecline }) => {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-border p-6">
+        <div className="border-t border-[#EFE8DD] p-6">
           <div className="flex items-center gap-4 mb-4">
             <label className="flex items-center gap-3 cursor-pointer">
               <input

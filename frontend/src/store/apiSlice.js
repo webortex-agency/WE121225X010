@@ -16,24 +16,25 @@ const baseQuery = fetchBaseQuery({
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
-    // Try to refresh token
+  const url = typeof args === 'string' ? args : args?.url || '';
+  const isAuthRequest = String(url).startsWith('/auth/');
+  const refreshToken = api.getState().auth.userInfo?.refresh_token;
+
+  if (result.error && result.error.status === 401 && !isAuthRequest && refreshToken) {
     const refreshResult = await baseQuery(
       {
         url: '/auth/refresh',
         method: 'POST',
+        body: { refresh_token: refreshToken },
       },
       api,
       extraOptions
     );
 
-    if (refreshResult.data) {
-      // Store the new token
+    if (refreshResult.data?.token) {
       api.dispatch(setCredentials(refreshResult.data));
-      // Retry the original request with new token
       result = await baseQuery(args, api, extraOptions);
     } else {
-      // Refresh failed, logout
       api.dispatch(logout());
     }
   }

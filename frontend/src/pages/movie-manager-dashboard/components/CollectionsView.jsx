@@ -76,7 +76,7 @@ const CollectionsView = ({ collectionsData }) => {
           </select>
         </div>
       </div>
-      <div className="bg-card border border-border rounded-lg overflow-hidden">
+      <div className="app-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-muted/50">

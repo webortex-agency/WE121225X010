@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import RoleBasedNavigation from '../../components/ui/RoleBasedNavigation';
-import QuickActionToolbar from '../../components/ui/QuickActionToolbar';
-import SearchInterface from '../../components/ui/SearchInterface';
-import StatusIndicatorPanel from '../../components/ui/StatusIndicatorPanel';
 import StatementConfigurationPanel from './components/StatementConfigurationPanel';
 import StatementPreviewPanel from './components/StatementPreviewPanel';
 import ValidationAlertPanel from './components/ValidationAlertPanel';
@@ -196,52 +193,45 @@ const ClosingStatementGeneration = () => {
     <div className="min-h-screen bg-background">
       <RoleBasedNavigation userRole={userRole} />
       {/* <QuickActionToolbar userRole={userRole} /> */}
-      <div className="main-content with-toolbar">
+      <div className="main-content">
         <div className="content-container">
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold text-foreground mb-2">Closing Statement Generation</h1>
-                <p className="text-muted-foreground">
-                  Generate comprehensive financial statements with automated calculations and professional formatting
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => navigate('/admin-dashboard')}
-                iconName="ArrowLeft"
-                iconPosition="left"
-              >
-                Back to Dashboard
-              </Button>
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="app-label">Closed books</p>
+              <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[#111111]">Closing statement generation</h1>
+              <p className="mt-2 max-w-2xl text-sm text-[#7D7263]">
+                Generate comprehensive financial statements with automated calculations and professional formatting.
+              </p>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-              <SearchInterface userRole={userRole} />
-            </div>
-
-            <StatusIndicatorPanel userRole={userRole} />
+            <Button
+              variant="outline"
+              onClick={() => navigate('/admin-dashboard')}
+              iconName="ArrowLeft"
+              iconPosition="left"
+            >
+              Back to dashboard
+            </Button>
           </div>
 
           <div className="mb-6">
-            <div className="flex items-center gap-2 border-b border-border">
+            <div className="inline-flex rounded-full border border-[#E2D9CB] bg-white p-1">
               <button
                 onClick={() => setActiveTab('single')}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  activeTab === 'single' ?'text-primary border-b-2 border-primary' :'text-muted-foreground hover:text-foreground'
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  activeTab === 'single' ? 'bg-[#111111] text-white' : 'text-[#6B6257] hover:text-[#111111]'
                 }`}
               >
-                <Icon name="FileText" size={16} className="inline mr-2" />
-                Single Statement
+                <Icon name="FileText" size={16} />
+                Single statement
               </button>
               <button
                 onClick={() => setActiveTab('batch')}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  activeTab === 'batch' ?'text-primary border-b-2 border-primary' :'text-muted-foreground hover:text-foreground'
+                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  activeTab === 'batch' ? 'bg-[#111111] text-white' : 'text-[#6B6257] hover:text-[#111111]'
                 }`}
               >
-                <Icon name="Layers" size={16} className="inline mr-2" />
-                Batch Processing
+                <Icon name="Layers" size={16} />
+                Batch processing
               </button>
             </div>
           </div>

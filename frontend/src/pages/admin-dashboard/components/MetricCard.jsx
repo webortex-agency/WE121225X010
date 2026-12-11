@@ -14,22 +14,22 @@ const MetricCard = ({ title, value, change, changeType, icon, iconColor, loading
   };
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6 transition-all hover:shadow-md">
-      <div className="flex items-start justify-between mb-4">
+    <div className="rounded-[28px] border border-[#E6DFD3] bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift">
+      <div className="mb-4 flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8A7F6F]">
             {title}
           </p>
           {loading ? (
-            <div className="h-8 w-32 bg-muted animate-pulse rounded"></div>
+            <div className="mt-2 h-8 w-32 animate-pulse rounded bg-[#F5F0E7]"></div>
           ) : (
-            <h3 className="text-3xl font-semibold text-foreground font-data">
+            <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#111111]">
               {value}
             </h3>
           )}
         </div>
-        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${iconColor}`}>
-          <Icon name={icon} size={24} color="#FFFFFF" />
+        <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${iconColor}`}>
+          <Icon name={icon} size={22} color="#FFFFFF" />
         </div>
       </div>
       {change && (
